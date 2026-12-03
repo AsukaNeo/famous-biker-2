@@ -1,0 +1,47 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Dave Mirra Freestyle BMX 2",
+  "system": "Xbox",
+  "type": "recomp",
+  "original": {
+    "region": "USA",
+    "revision": "1",
+    "sha1": "ded77855b325e5720fc9eb022862110f0f14ad6f"
+  },
+  "project": "Famous Biker 2",
+  "status": "released",
+  "targets": [
+    "Windows"
+  ],
+  "toolchain": "Xboxrecomp",
+  "approach": "Static recompilation of the XBE to C with xboxrecomp; NV2A pushbuffers drawn by a Direct3D 11 back end, with the game's visibility tests answered asynchronously so levels hold 60 fps",
+  "started": "2026-11-29",
+  "maintainers": [
+    {
+      "name": "AsukaNeo",
+      "link": "https://github.com/AsukaNeo"
+    }
+  ],
+  "links": [
+    {
+      "label": "Download",
+      "url": "https://github.com/AsukaNeo/famous-biker-2/releases"
+    },
+    {
+      "label": "Source",
+      "url": "https://github.com/AsukaNeo/famous-biker-2"
+    }
+  ],
+  "tags": [
+    "beta",
+    "upscaling",
+    "launcher",
+    "high-framerate"
+  ],
+  "help": [
+    "Widescreen (Hor+ like Aggro Royale's)",
+    "Testing two-player modes",
+    "Testing on more graphics cards"
+  ],
+  "notes": "Beta (0.9). Menus, ProQuest, Session and Free Ride play at 60 fps on a Direct3D 11 renderer, up to 4x the Xbox resolution, with frame rates above 60 and frame generation. Every level, bike and rider unlocked by default (optional). Title card with settings, F10 overlay, controller with rumble, keyboard. Needs your own North American copy. Known: 4:3 only for now."
+}

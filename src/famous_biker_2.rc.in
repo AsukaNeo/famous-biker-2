@@ -1,0 +1,43 @@
+/* Resources linked into the exe (CMakeLists.txt configures this file).
+ *
+ * RECOMP_OVERLAY_LOGO: the project art, shown at the left of the F10
+ * settings overlay (xboxrecomp src/video/fb_present.c).
+ * RECOMP_TITLE_CARD: the wordmark on the launcher's title card.
+ * RECOMP_TITLE_MARK: the author's mark, in a corner of the title card.
+ * RECOMP_THEME: the settings menu's colours and fonts.
+ * RECOMP_ICON: the exe's icon, also on the window and taskbar.
+ * Embedded so a packaged build needs no assets folder beside it. */
+#include <winver.h>
+
+RECOMP_ICON ICON "@FB_ICON@"
+RECOMP_OVERLAY_LOGO RCDATA "@FB_OVERLAY_LOGO@"
+RECOMP_TITLE_CARD RCDATA "@FB_TITLE_CARD@"
+RECOMP_TITLE_MARK RCDATA "@FB_TITLE_MARK@"
+RECOMP_THEME RCDATA "@FB_THEME@"
+
+/* What Explorer shows under Properties > Details. */
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     @FB_VERSION_RC@
+PRODUCTVERSION  @FB_VERSION_RC@
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName",      "AsukaNeo"
+            VALUE "FileDescription",  "Famous Biker 2 - Dave Mirra Freestyle BMX 2 for Windows"
+            VALUE "FileVersion",      "@FB_VERSION@"
+            VALUE "InternalName",     "Famous Biker 2"
+            VALUE "LegalCopyright",   "Famous Biker 2 is MIT licensed. Dave Mirra Freestyle BMX 2 belongs to its rights holders."
+            VALUE "OriginalFilename", "famous_biker_2.exe"
+            VALUE "ProductName",      "Famous Biker 2"
+            VALUE "ProductVersion",   "@FB_VERSION@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

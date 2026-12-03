@@ -1,0 +1,48 @@
+# derived from the game: never commit
+src/recomp/gen/
+game/
+game_files/
+texdump/
+*.xbe
+*.iso
+*.xiso
+*.bmp
+*.png
+*.jpg
+*.wav
+*.bik
+*.log
+prof*.txt
+# build output
+build/
+build-*/
+dist/
+# local backups
+*.pre_*
+*.bak*
+# F12 captures from the game window (game-derived)
+screenshots/
+# project art is allowed
+!assets/
+!assets/*.png
+# the settings menu's screenshots: our own UI and logo only, taken over a
+# plain background, with nothing from the game in them
+!docs/images/
+!docs/images/*.png
+# your settings, written by the settings overlay (F10)
+famousbiker2.ini
+# frame dumps from runs (game-derived)
+shots/
+# the game's saves (E:\UDATA, E:\TDATA), written beside the game
+saves/
+mods/
+# build_level_menu.py and zaxis_port.py caches, local build notes
+tools/__pycache__/
+build-status.txt
+*.stderr
+# ./run.sh output
+logs/
+prof-*.txt
+famousbiker2_stall-*.txt
+# the cover art sources, kept local
+assets/Famous Biker*.png
