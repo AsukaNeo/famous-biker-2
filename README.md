@@ -178,7 +178,7 @@ with **Desktop development with C++**, [CMake](https://cmake.org/download/),
 1. Clone this repository, and next to it the toolkit at its supported version,
    with this project's patch:
    ```bash
-   git clone --branch v0.18.0 https://github.com/sp00nznet/xboxrecomp.git
+   git clone --branch v0.19.0 https://github.com/sp00nznet/xboxrecomp.git
    cd xboxrecomp && git apply ../famous-biker-2/patches/xboxrecomp-local.patch
    ```
 2. Put your game in `famous-biker-2/game` (`default.xbe` and the rest of the
