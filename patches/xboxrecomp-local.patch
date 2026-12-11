@@ -5359,10 +5359,10 @@ index 0000000..69f2a53
 +#endif
 diff --git a/src/kernel/nv2a_gpu_d3d11.cpp b/src/kernel/nv2a_gpu_d3d11.cpp
 new file mode 100644
-index 0000000..9e107dd
+index 0000000..ae8290b
 --- /dev/null
 +++ b/src/kernel/nv2a_gpu_d3d11.cpp
-@@ -0,0 +1,4339 @@
+@@ -0,0 +1,4346 @@
 +#include "nv2a_gpu.h"
 +#include <d3d11.h>
 +#include <d3d11_1.h>
@@ -5384,6 +5384,13 @@ index 0000000..9e107dd
 +#include <unordered_map>
 +#if defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
 +#include <emmintrin.h>
++
++/* The largest render scale: an NV2A surface is at most 2048 pixels on a side
++ * and a D3D11 texture at most 16384 (D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION),
++ * so 8x is the GPU's own limit for every surface a title can make. Each
++ * step multiplies GPU memory and fill, so a high scale can run out of
++ * either first. */
++#define RECOMP_RENDER_SCALE_MAX 8
 +#endif
 +
 +using Microsoft::WRL::ComPtr;
@@ -6357,7 +6364,7 @@ index 0000000..9e107dd
 + * shader (which maps guest pixels to clip space through the viewport
 + * constant) needs nothing. Guest RAM keeps the guest's size: what is written
 + * back is downscaled, what is uploaded from it is upscaled. From
-+ * RECOMP_RENDER_SCALE or [display] render_scale (fb_present.c), 1-4; the F10
++ * RECOMP_RENDER_SCALE or [display] render_scale (fb_present.c), 1-8; the F10
 + * overlay can change it while playing, and nv2a_gpu_flip takes the change
 + * between frames (apply_render_scale_change). */
 +extern "C" int xbox_FramebufferWindowRenderScale(void);
@@ -6365,7 +6372,7 @@ index 0000000..9e107dd
 +static uint32_t wanted_render_scale()
 +{
 +    int value = xbox_FramebufferWindowRenderScale();
-+    return value < 1 ? 1u : value > 4 ? 4u : (uint32_t)value;
++    return value < 1 ? 1u : value > RECOMP_RENDER_SCALE_MAX ? (uint32_t)RECOMP_RENDER_SCALE_MAX : (uint32_t)value;
 +}
 +static uint32_t render_scale()
 +{
@@ -18620,7 +18627,7 @@ index 3fafbe7..0de8ebf 100644
                            d3d11 dxgi dxguid d3dcompiler)
  else()
 diff --git a/src/video/fb_present.c b/src/video/fb_present.c
-index cee70c0..cebeb56 100644
+index cee70c0..f099d43 100644
 --- a/src/video/fb_present.c
 +++ b/src/video/fb_present.c
 @@ -7,28 +7,89 @@
@@ -18662,7 +18669,7 @@ index cee70c0..cebeb56 100644
 + *   RECOMP_RESOLUTION    resolution    WxH for fullscreen, or desktop
 + *   RECOMP_WINDOW_SCALE  window_scale  initial window size, x the frame (2)
 + *   RECOMP_PRESENT       present       d3d11 (default) or gdi
-+ *   RECOMP_RENDER_SCALE  render_scale  1 (default) to 4: the GPU back end
++ *   RECOMP_RENDER_SCALE  render_scale  1 (default) to 8: the GPU back end
 + *                                      (RECOMP_PB_BACKEND=d3d11) draws at
 + *                                      that multiple of the guest's size,
 + *                                      and the window shows its image.
@@ -18724,7 +18731,7 @@ index cee70c0..cebeb56 100644
  /* Which keys are down, for the pad stand-in in src/input: this window
   * records them in the shared key table (src/input/keyboard.c).
   *
-@@ -37,16 +98,24 @@
+@@ -37,16 +98,31 @@
   * drawing through GDI never sees it change. The window that has the focus
   * is the thing that receives the keys, so that is what has to remember
   * them. */
@@ -18741,7 +18748,14 @@ index cee70c0..cebeb56 100644
 +extern int  xbox_PathGetSkipIntros(void);   /* src/input */
 +#include "pace_stats.h"
 +#include "fb_shader.h"
++
  
++/* The largest render scale: an NV2A surface is at most 2048 pixels on a side
++ * and a D3D11 texture at most 16384 (D3D11_REQ_TEXTURE2D_U_OR_V_DIMENSION),
++ * so 8x is the GPU's own limit for every surface a title can make. Each
++ * step multiplies GPU memory and fill, so a high scale can run out of
++ * either first. */
++#define RECOMP_RENDER_SCALE_MAX 8
  extern ptrdiff_t xbox_GetMemoryOffset(void);
  
  static volatile LONG s_fb_running;
@@ -18755,7 +18769,7 @@ index cee70c0..cebeb56 100644
  static uint32_t      s_fb_va, s_fb_pitch, s_fb_width = 640, s_fb_height = 480;
  static uint32_t     *s_rgb;           /* converted 32-bit copy for GDI */
  
-@@ -65,68 +134,127 @@ static uint32_t     *s_present[2];
+@@ -65,68 +141,127 @@ static uint32_t     *s_present[2];
  static LONG          s_present_idx = -1;   /* -1 until the first flip */
  static SRWLOCK       s_present_lock = SRWLOCK_INIT;
  
@@ -18944,7 +18958,7 @@ index cee70c0..cebeb56 100644
  }
  
  void xbox_FramebufferWindowSet(uint32_t fb_va, uint32_t pitch)
-@@ -161,6 +289,8 @@ void xbox_FramebufferWindowPresent(uint32_t fb_va, uint32_t pitch)
+@@ -161,6 +296,8 @@ void xbox_FramebufferWindowPresent(uint32_t fb_va, uint32_t pitch)
  
      if (!s_fb_running || !fb_va || !pitch)
          return;
@@ -18953,7 +18967,7 @@ index cee70c0..cebeb56 100644
      if (getenv("RECOMP_FB_VA"))
          return;                       /* pinned: leave the old path alone */
      AcquireSRWLockExclusive(&s_present_lock);
-@@ -201,16 +331,22 @@ void xbox_FramebufferWindowPresent(uint32_t fb_va, uint32_t pitch)
+@@ -201,16 +338,22 @@ void xbox_FramebufferWindowPresent(uint32_t fb_va, uint32_t pitch)
              memset(dst, 0, (size_t)s_fb_width * 4);
          }
      }
@@ -18978,7 +18992,7 @@ index cee70c0..cebeb56 100644
          memcpy(dst, s_present[s_present_idx],
                 (size_t)s_fb_width * s_fb_height * 4);
          copied = 1;
-@@ -241,76 +377,888 @@ void xbox_FramebufferWindowFrameStats(uint32_t draws)
+@@ -241,76 +384,893 @@ void xbox_FramebufferWindowFrameStats(uint32_t draws)
      InterlockedExchange(&s_frame_draws, (LONG)draws);
  }
  
@@ -18993,22 +19007,7 @@ index cee70c0..cebeb56 100644
 +enum { FG_OFF, FG_BLEND, FG_MOTION };
 +
 +static const char *frame_gen_name(int f)
- {
--    static int full;
--    static RECT saved;
--    static LONG_PTR saved_style;
--    if (!full) {
--        MONITORINFO mi;
--        mi.cbSize = sizeof mi;
--        if (!GetMonitorInfoA(MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST), &mi))
--            return;
--        GetWindowRect(h, &saved);
--        saved_style = GetWindowLongPtrA(h, GWL_STYLE);
--        SetWindowLongPtrA(h, GWL_STYLE, (saved_style & ~WS_OVERLAPPEDWINDOW) | WS_POPUP);
--        SetWindowPos(h, HWND_TOP, mi.rcMonitor.left, mi.rcMonitor.top,
--                     mi.rcMonitor.right - mi.rcMonitor.left, mi.rcMonitor.bottom - mi.rcMonitor.top,
--                     SWP_FRAMECHANGED | SWP_SHOWWINDOW);
--        full = 1;
++{
 +    return f == FG_MOTION ? "motion" : f == FG_BLEND ? "blend" : "off";
 +}
 +
@@ -19053,7 +19052,22 @@ index cee70c0..cebeb56 100644
 + * thread at its start, or the GPU back end or the kernel, which can ask
 + * before the window thread has run. */
 +static void cfg_load_once(void)
-+{
+ {
+-    static int full;
+-    static RECT saved;
+-    static LONG_PTR saved_style;
+-    if (!full) {
+-        MONITORINFO mi;
+-        mi.cbSize = sizeof mi;
+-        if (!GetMonitorInfoA(MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST), &mi))
+-            return;
+-        GetWindowRect(h, &saved);
+-        saved_style = GetWindowLongPtrA(h, GWL_STYLE);
+-        SetWindowLongPtrA(h, GWL_STYLE, (saved_style & ~WS_OVERLAPPEDWINDOW) | WS_POPUP);
+-        SetWindowPos(h, HWND_TOP, mi.rcMonitor.left, mi.rcMonitor.top,
+-                     mi.rcMonitor.right - mi.rcMonitor.left, mi.rcMonitor.bottom - mi.rcMonitor.top,
+-                     SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+-        full = 1;
 +    if (InterlockedCompareExchange(&s_cfg_state, 1, 0) == 0) {
 +        cfg_load();
 +        xbox_TexPackSetIni(s_ini);           /* the Mods tab's switches */
@@ -19136,7 +19150,7 @@ index cee70c0..cebeb56 100644
 +}
 +
 +/* The GPU back end's render scale (RECOMP_RENDER_SCALE or [display]
-+ * render_scale, 1-4). Fixed for the run: the back end sizes its targets on
++ * render_scale, 1-8). Fixed for the run: the back end sizes its targets on
 + * first use. 1 without a window, since only the window can show the larger
 + * image. */
 +int xbox_FramebufferWindowRenderScale(void)
@@ -19247,7 +19261,7 @@ index cee70c0..cebeb56 100644
 +                    s_ini[0] = 0;
 +            }
 +        }
-+    }
+     }
 +
 +    s_cfg.vsync = cfg_int("RECOMP_VSYNC", "vsync", 1) != 0;
 +    /* mode, or the older fullscreen=1 meaning Borderless */
@@ -19291,8 +19305,13 @@ index cee70c0..cebeb56 100644
 +    if (s_cfg.volume > 100) s_cfg.volume = 100;
 +    s_cfg.skip_intros = cfg_int_in("game", "RECOMP_SKIP_INTROS", "skip_intros", 0) != 0;
 +    s_cfg.render_scale = cfg_int("RECOMP_RENDER_SCALE", "render_scale", 1);
-+    if (s_cfg.render_scale < 1 || s_cfg.render_scale > 4)
++    if (s_cfg.render_scale < 1)
 +        s_cfg.render_scale = 1;
++    if (s_cfg.render_scale > RECOMP_RENDER_SCALE_MAX) {
++        fprintf(stderr, "[FBWIN] render scale %dx is past the GPU's limit: %dx\n",
++                s_cfg.render_scale, RECOMP_RENDER_SCALE_MAX);
++        s_cfg.render_scale = RECOMP_RENDER_SCALE_MAX;
++    }
 +    s_cfg.widescreen = cfg_int("RECOMP_WIDESCREEN", "widescreen", 0) != 0;
 +    {   char a[16];
 +        cfg_str("RECOMP_ASPECT", "aspect", "16:9", a, sizeof a);
@@ -19303,7 +19322,7 @@ index cee70c0..cebeb56 100644
 +    {
 +        int a = cfg_int("RECOMP_ANISOTROPY", "anisotropy", 0);
 +        s_cfg.anisotropy = a >= 16 ? 16 : a >= 8 ? 8 : a >= 4 ? 4 : a >= 2 ? 2 : 0;
-     }
++    }
 +    s_cfg.sharpen = cfg_int("RECOMP_SHARPEN", "sharpen", 0);
 +    if (s_cfg.sharpen < 0) s_cfg.sharpen = 0;
 +    if (s_cfg.sharpen > 100) s_cfg.sharpen = 100;
@@ -19605,12 +19624,7 @@ index cee70c0..cebeb56 100644
 +}
 +
 +static int modes_find(int w, int h)
- {
--    /* First press only (bit 30: the key was already down), and with Alt held
--     * (bit 29) for Enter; neither reaches the key table. */
--    if ((m == WM_SYSKEYDOWN && w == VK_RETURN && (l & (1 << 29)) && !(l & (1 << 30)))
--        || (m == WM_KEYDOWN && w == VK_F11 && !(l & (1 << 30)))) {
--        fb_toggle_fullscreen(h);
++{
 +    int k;
 +    for (k = 0; k < s_disp.nmodes; k++)
 +        if (s_disp.modes[k].w == w && s_disp.modes[k].h == h)
@@ -19658,7 +19672,12 @@ index cee70c0..cebeb56 100644
 +/* Switch a monitor to w x h (0: its desktop resolution) at mode_hz; nothing
 + * to do when it is in that mode already. */
 +static int display_switch(const Monitor *m, int w, int h)
-+{
+ {
+-    /* First press only (bit 30: the key was already down), and with Alt held
+-     * (bit 29) for Enter; neither reaches the key table. */
+-    if ((m == WM_SYSKEYDOWN && w == VK_RETURN && (l & (1 << 29)) && !(l & (1 << 30)))
+-        || (m == WM_KEYDOWN && w == VK_F11 && !(l & (1 << 30)))) {
+-        fb_toggle_fullscreen(h);
 +    DEVMODEA dm, cur;
 +    LONG rc;
 +    int k, hz;
@@ -19687,20 +19706,20 @@ index cee70c0..cebeb56 100644
 +    memset(&s_disp.before, 0, sizeof s_disp.before);
 +    s_disp.before.dmSize = sizeof s_disp.before;
 +    if (!EnumDisplaySettingsA(m->dev, ENUM_CURRENT_SETTINGS, &s_disp.before))
-+        return 0;
+         return 0;
 +    rc = ChangeDisplaySettingsExA(m->dev, &dm, NULL, CDS_FULLSCREEN, NULL);
 +    if (rc != DISP_CHANGE_SUCCESSFUL && hz && s_cfg.refresh > 0 && k >= 0) {
 +        /* A rate the monitor does not have at that size: its own choice. */
 +        dm.dmDisplayFrequency = (DWORD)s_disp.modes[k].hz;
 +        hz = s_disp.modes[k].hz;
 +        rc = ChangeDisplaySettingsExA(m->dev, &dm, NULL, CDS_FULLSCREEN, NULL);
-+    }
-+    if (rc != DISP_CHANGE_SUCCESSFUL) {
-+        fprintf(stderr, "  [FBWIN] %s: %dx%d at %d Hz refused (%ld)\n", m->dev, w, h, hz, rc);
-         return 0;
      }
 -    if (m == WM_SYSKEYDOWN && w == VK_RETURN)
 -        return 0;                       /* auto-repeat of Alt+Enter */
++    if (rc != DISP_CHANGE_SUCCESSFUL) {
++        fprintf(stderr, "  [FBWIN] %s: %dx%d at %d Hz refused (%ld)\n", m->dev, w, h, hz, rc);
++        return 0;
++    }
 +    snprintf(s_disp.switched, sizeof s_disp.switched, "%s", m->dev);
 +    fprintf(stderr, "  [FBWIN] %s switched to %dx%d at %d Hz\n", m->dev, w, h, hz);
 +    return 1;
@@ -19904,7 +19923,7 @@ index cee70c0..cebeb56 100644
 +            if (!(l & (1 << 30)))
 +                InterlockedExchange(&s_want_fullscreen_toggle, 1);
 +            return 0;
-+        }
+         }
 +        if (w == VK_F12) {
 +            if (!(l & (1 << 30)))
 +                InterlockedExchange(&s_want_screenshot, 1);
@@ -19914,12 +19933,12 @@ index cee70c0..cebeb56 100644
 +            /* The overlay (or the launcher) has the keyboard; arrows repeat. */
 +            InterlockedExchange(&s_ov_key, (LONG)w);
 +            return 0;
-         }
++        }
 +        xbox_InputKeySet((int)w, 1);
          /* RECOMP_KEY_TRACE: each key as it arrives, edge-triggered.
           *
           * The obvious diagnostic -- sampling which keys are held, once a
-@@ -332,43 +1280,23 @@ static LRESULT CALLBACK fb_wndproc(HWND h, UINT m, WPARAM w, LPARAM l)
+@@ -332,43 +1292,23 @@ static LRESULT CALLBACK fb_wndproc(HWND h, UINT m, WPARAM w, LPARAM l)
      case WM_KEYUP:
      case WM_SYSKEYUP:
          xbox_InputKeySet((int)w, 0);
@@ -19974,7 +19993,7 @@ index cee70c0..cebeb56 100644
      }
      return DefWindowProcA(h, m, w, l);
  }
-@@ -454,41 +1382,2894 @@ int xbox_FramebufferDumpBmp(const char *path)
+@@ -454,41 +1394,2895 @@ int xbox_FramebufferDumpBmp(const char *path)
      return 0;
  }
  
@@ -20002,13 +20021,8 @@ index cee70c0..cebeb56 100644
 -    SetBrushOrgEx(hdc, 0, 0, NULL);     /* HALFTONE wants it after the mode */
 -    StretchDIBits(hdc, (cw - w) / 2, (ch - h) / 2, w, h,
 -                  0, 0, (int)s_fb_width, (int)s_fb_height,
--                  s_rgb, bi, DIB_RGB_COLORS, SRCCOPY);
--}
 +/* ---- settings overlay --------------------------------------------------- */
- 
--/* The converted frame in s_rgb, on screen: D3D11 when it is up (which waits
-- * for vsync, so returns 1 when the loop is already paced), else GDI. */
--static int fb_show(HWND hwnd, HDC hdc, const BITMAPINFO *bi)
++
 +/* F10, or Back+Start on the pad, opens a menu over the game: the display
 + * settings above, the FPS counter, rumble and the stick dead zone, a
 + * screenshot, and saving all of it to the ini. While it is open the title
@@ -20741,7 +20755,8 @@ index cee70c0..cebeb56 100644
 +        break;
 +    case OV_RENDER:
 +        /* Live: the GPU back end takes it at its next flip. */
-+        *(volatile int *)&s_cfg.render_scale = (s_cfg.render_scale - 1 + 4 + dir) % 4 + 1;
++        *(volatile int *)&s_cfg.render_scale = (s_cfg.render_scale - 1 + RECOMP_RENDER_SCALE_MAX + dir)
++            % RECOMP_RENDER_SCALE_MAX + 1;
 +        break;
 +    case OV_ASPECT:                         /* live: the camera and the window follow */
 +        *(volatile int *)&s_cfg.aspect = (aspect_now() + ASPECT_COUNT + dir) % ASPECT_COUNT;
@@ -21663,11 +21678,7 @@ index cee70c0..cebeb56 100644
 +}
 +
 +static void ov_free(void)
- {
--    if (gpu_present_active())
--        return gpu_present_frame(s_rgb);
--    gdi_blit(hwnd, hdc, bi);
--    return 0;
++{
 +    logo_free();
 +    if (s_ov.dc) {
 +        SelectObject(s_ov.dc, s_ov.old);
@@ -22841,7 +22852,7 @@ index cee70c0..cebeb56 100644
 +                                                         : HALFTONE);
 +    SetBrushOrgEx(hdc, 0, 0, NULL);
 +    StretchDIBits(hdc, x, y, w, h, 0, 0, (int)s_fb_width, (int)s_fb_height,
-+                  s_rgb, bi, DIB_RGB_COLORS, SRCCOPY);
+                   s_rgb, bi, DIB_RGB_COLORS, SRCCOPY);
 +    /* The overlay's boxes, opaque: GDI has no per-pixel blend worth it. */
 +    if (ov_visible()) {
 +        int k;
@@ -22852,8 +22863,11 @@ index cee70c0..cebeb56 100644
 +                   s_ov.dc, r->left, r->top, SRCCOPY);
 +        }
 +    }
-+}
-+
+ }
+ 
+-/* The converted frame in s_rgb, on screen: D3D11 when it is up (which waits
+- * for vsync, so returns 1 when the loop is already paced), else GDI. */
+-static int fb_show(HWND hwnd, HDC hdc, const BITMAPINFO *bi)
 +/* F12: the frame on screen, at the console's resolution. */
 +/* With RECOMP_FRAME_TRACE naming a flag file, F12 also makes that file, so
 + * the executor traces the next frame (nv2a_pb_exec.c, frame_trace_flip): a
@@ -22862,7 +22876,11 @@ index cee70c0..cebeb56 100644
 +static DWORD s_trace_flag_at;
 +
 +static void trace_flag_tick(void)
-+{
+ {
+-    if (gpu_present_active())
+-        return gpu_present_frame(s_rgb);
+-    gdi_blit(hwnd, hdc, bi);
+-    return 0;
 +    const char *flag = getenv("RECOMP_FRAME_TRACE");
 +    if (s_trace_flag_at && flag && GetTickCount() - s_trace_flag_at > 500) {
 +        DeleteFileA(flag);
@@ -22902,7 +22920,7 @@ index cee70c0..cebeb56 100644
  }
  
  static DWORD WINAPI fb_thread(LPVOID unused)
-@@ -496,57 +4277,56 @@ static DWORD WINAPI fb_thread(LPVOID unused)
+@@ -496,57 +4290,56 @@ static DWORD WINAPI fb_thread(LPVOID unused)
      HWND hwnd;
      HDC hdc;
      BITMAPINFO bi;
@@ -22993,7 +23011,7 @@ index cee70c0..cebeb56 100644
  
      memset(&bi, 0, sizeof(bi));
      bi.bmiHeader.biSize        = sizeof(bi.bmiHeader);
-@@ -557,37 +4337,217 @@ static DWORD WINAPI fb_thread(LPVOID unused)
+@@ -557,37 +4350,217 @@ static DWORD WINAPI fb_thread(LPVOID unused)
      bi.bmiHeader.biCompression = BI_RGB;
  
      s_rgb = (uint32_t *)calloc((size_t)s_fb_width * s_fb_height, 4);
@@ -23226,7 +23244,7 @@ index cee70c0..cebeb56 100644
          }
          {
              /* One dump a few seconds in, so the title has had time to render
-@@ -599,45 +4559,94 @@ static DWORD WINAPI fb_thread(LPVOID unused)
+@@ -599,45 +4572,94 @@ static DWORD WINAPI fb_thread(LPVOID unused)
               * pushbuffer executor's own dump follows its draw surface. With
               * double buffering those are different buffers, and measuring
               * progress from the executor's dump reports a blank screen while
@@ -23341,7 +23359,7 @@ index cee70c0..cebeb56 100644
      return 0;
  }
  
-@@ -645,7 +4654,7 @@ void xbox_FramebufferWindowStart(void)
+@@ -645,7 +4667,7 @@ void xbox_FramebufferWindowStart(void)
  {
      HANDLE th;
  
@@ -23350,7 +23368,7 @@ index cee70c0..cebeb56 100644
          return;
      if (InterlockedCompareExchange(&s_fb_running, 1, 0) != 0)
          return;
-@@ -656,4 +4665,44 @@ void xbox_FramebufferWindowStart(void)
+@@ -656,4 +4678,44 @@ void xbox_FramebufferWindowStart(void)
          InterlockedExchange(&s_fb_running, 0);
  }
  
