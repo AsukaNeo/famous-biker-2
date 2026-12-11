@@ -88,24 +88,3 @@ if(FB_VERSION MATCHES "([0-9]+)\\.([0-9]+)\\.([0-9]+)")
 endif()
 configure_file(src/famous_biker_2.rc.in ${CMAKE_CURRENT_BINARY_DIR}/famous_biker_2.rc @ONLY)
 target_sources(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/famous_biker_2.rc)
-
-# ── The setup ───────────────────────────────────────────────────
-
-# fb_setup.exe sets the game up from the player's copy of Dave Mirra
-# Freestyle BMX 2, plus the Aggressive Inline and BMX XXX music if they have
-# those. Plain C, no toolkit: it only reads and writes files. (Adapted from
-# BMX After Dark's bad_setup.)
-add_executable(fb_setup WIN32
-    src/setup/setup.c
-    src/setup/setup_src.c
-    src/setup/zaxis.c
-    src/game_check.c
-    src/game_import.c
-    src/xiso.c
-    ${CMAKE_CURRENT_BINARY_DIR}/famous_biker_2.rc
-)
-target_link_libraries(fb_setup PRIVATE bcrypt)
-target_compile_definitions(fb_setup PRIVATE _CRT_SECURE_NO_WARNINGS)
-if(MSVC)
-    target_compile_options(fb_setup PRIVATE /W3)
-endif()
