@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AsukaNeo/famous-biker-2/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/AsukaNeo/famous-biker-2?include_prereleases&label=download&color=e8141e"></a>
+  <a href="https://github.com/AsukaNeo/famous-biker-2/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AsukaNeo/famous-biker-2?include_prereleases&label=download&color=e8141e"></a>
   <img alt="Status: beta" src="https://img.shields.io/badge/status-beta-orange">
   <img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows-blue">
   <img alt="Original: Xbox" src="https://img.shields.io/badge/original-Xbox-107C10">
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AsukaNeo/famous-biker-2/releases/latest"><b>Download</b></a>
+  <a href="https://github.com/AsukaNeo/famous-biker-2/releases"><b>Download</b></a>
   &nbsp;·&nbsp; <a href="#getting-started">Getting started</a>
   &nbsp;·&nbsp; <a href="#settings">Settings</a>
   &nbsp;·&nbsp; <a href="#if-something-goes-wrong">Troubleshooting</a>
@@ -86,7 +86,7 @@ program. You can check your copy before downloading:
 **Then:**
 
 1. Grab the latest `FamousBiker2-…-windows-x64.zip` from
-   [Releases](https://github.com/AsukaNeo/famous-biker-2/releases/latest) and
+   [Releases](https://github.com/AsukaNeo/famous-biker-2/releases) and
    unzip it wherever you like (not Program Files).
 2. Run `famous_biker_2.exe` and point it at your disc image or `default.xbe`,
    or drop either onto the exe. It checks that it's the right release first. A
