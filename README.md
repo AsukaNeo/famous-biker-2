@@ -21,6 +21,7 @@
   &nbsp;·&nbsp; <a href="#settings">Settings</a>
   &nbsp;·&nbsp; <a href="#if-something-goes-wrong">Troubleshooting</a>
   &nbsp;·&nbsp; <a href="https://github.com/AsukaNeo/famous-biker-2/issues">Report a bug</a>
+  &nbsp;·&nbsp; <a href="#more-ports">More ports</a>
   &nbsp;·&nbsp; <a href="https://ko-fi.com/asukaneo">Support on Ko-fi</a>
 </p>
 
@@ -195,6 +196,23 @@ presses. The scripts in `tools/debug` read a stall report (`stall.py`) and a
 profile (`prof_report.py`, `prof_slot.py`). Release zips come from
 `tools/make_release.py`, which builds with `FB_RELEASE=ON` and checks that no
 piece of the game's program is inside the exe.
+
+## More ports
+
+The other Xbox games I've recompiled to run natively on Windows. Each one
+needs your own copy of the game.
+
+| Port | Plays |
+|---|---|
+| [Exonerated](https://github.com/AsukaNeo/Exonerated) | *Deathrow* |
+| [Aggro Royale](https://github.com/AsukaNeo/aggro-royale) | *Aggressive Inline* |
+| [BMX After Dark](https://github.com/AsukaNeo/bmx-after-dark) | *BMX XXX* |
+| [AgesGT Offline](https://github.com/AsukaNeo/agesgt-offline) | *Sega GT Online* |
+| [Titanium Legion](https://github.com/AsukaNeo/titanium-legion) | *Steel Battalion* (pre-alpha, not playable yet) |
+
+All of them, new ones included, are listed at
+[github.com/AsukaNeo](https://github.com/AsukaNeo). In the game,
+**Settings > About** has the same links.
 
 ## Credits
 
