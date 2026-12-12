@@ -97,6 +97,28 @@ program. You can check your copy before downloading:
 To update, unzip the new version over the old one. Your saves and settings stay
 put.
 
+## Extra levels and music
+
+Run `fb_setup.exe` and give it your own *Aggressive Inline* and *BMX XXX*:
+their levels join Freeride's level select after BMX 2's own, and their music
+becomes a soundtrack in the pause menu.
+
+- **9 from *Aggressive Inline***: Tutorial, Movie Lot, Industrial, Civic
+  Center, Boardwalk, Cannery, Airfield, Museum, Zoo
+- **8 from *BMX XXX***: Rampage Park, UGP Roots Jam, The Dam, Mancos, Mullaly
+  Park, Launch Pad, Sheep Hills, Syracuse
+- **41 songs**: 13 from *Aggressive Inline* and 28 from *BMX XXX*, each game as
+  its own soundtrack (Pause > Options > Music Soundtrack)
+
+In Freeride, step right past BMX 2's last level (where the Park Editor was;
+the main menu still has it) to the imported levels, nine to a page. Step left
+off a page's first level to go back. They play as free rides. The levels were
+never designed for BMX 2; they work because the three games share one engine,
+so expect rough spots, such as black patches on some floors. Their level
+select picture and description are placeholders for now. Nothing of either
+game comes with Famous Biker 2: the setup converts your own copies, and
+leaving a game out in the setup removes what it added.
+
 ## Everything unlocked
 
 Every level, bike and rider is open from a fresh save, the same as the game's

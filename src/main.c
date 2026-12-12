@@ -408,6 +408,295 @@ static void fb_portable_saves(const char *old_dir)
     fprintf(stderr, "[BOOT] saves: %s\n", dir);
 }
 
+/* Mods: each folder in "mods" beside the "game" folder (beside the exe
+ * when the game was picked from elsewhere) is laid over the game folder
+ * (RECOMP_MODS, xboxrecomp kernel_path.c), files there replacing the game's
+ * at the same path. Folders are taken in name order, the first holding a
+ * file winning; one whose name starts with '_' is skipped, which turns a mod
+ * off. The imported levels are a mod (fb_setup), listed by its
+ * levels.txt. As BMX After Dark's and Aggro Royale's. */
+static void fb_mods(void)
+{
+    char exe_dir[MAX_PATH], base[MAX_PATH], pattern[MAX_PATH], list[2048], *slash;
+    WIN32_FIND_DATAA fd;
+    HANDLE h;
+
+    if (getenv("RECOMP_MODS"))
+        return;
+    GetModuleFileNameA(NULL, exe_dir, MAX_PATH);
+    if ((slash = strrchr(exe_dir, '\\')) != NULL)
+        *slash = 0;
+    snprintf(base, sizeof base, "%s", exe_dir);
+    if (s_game_dir[0]) {
+        char g[MAX_PATH];
+        snprintf(g, sizeof g, "%s", s_game_dir);
+        if ((slash = strrchr(g, '\\')) != NULL && !_stricmp(slash + 1, "game")) {
+            *slash = 0;
+            snprintf(base, sizeof base, "%s", g);
+        }
+    }
+    snprintf(pattern, sizeof pattern, "%s\\mods\\*", base);
+    list[0] = 0;
+    h = FindFirstFileA(pattern, &fd);
+    if (h == INVALID_HANDLE_VALUE)
+        return;
+    do {
+        if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || fd.cFileName[0] == '.'
+                || fd.cFileName[0] == '_')
+            continue;
+        if (strlen(list) + strlen(base) + strlen(fd.cFileName) + 8 >= sizeof list)
+            break;
+        if (list[0])
+            strcat(list, ";");
+        strcat(list, base);
+        strcat(list, "\\mods\\");
+        strcat(list, fd.cFileName);
+        fprintf(stderr, "[BOOT] mod: %s\n", fd.cFileName);
+    } while (FindNextFileA(h, &fd));
+    FindClose(h);
+    if (list[0])
+        _putenv_s("RECOMP_MODS", list);
+}
+
+/* ── Soundtracks ───────────────────────────────────────────── */
+
+/* The game plays Xbox custom soundtracks -- the ones a console ripped from
+ * CDs to its hard disk -- through XAPI's soundtrack database, E:\TDATA\
+ * FFFE0000\MUSIC\ST.DB, each song MUSIC\<soundtrack id %04x>\<song id
+ * %08x>.WMA. So more music needs no change to the game: at each start this
+ * writes that database into the saves' TDATA, one soundtrack per mod that
+ * lists songs in a soundtrack.txt ("name: <soundtrack>", then "<file> |
+ * <title> | <artist>" per line; fb_setup writes the Aggressive Inline and
+ * Dave Mirra 2 ones). The song files are hard links where the volume
+ * allows, else copies. As Aggro Royale's ar_soundtracks.
+ *
+ * ST.DB is 512-byte blocks: block 0 the header, block 1 + i soundtrack i,
+ * block 0x65 + g song group g of six songs. */
+#define ST_MAX_SONGS  84 * 6
+#define ST_MAX_TRACKS 16
+
+typedef struct { char path[MAX_PATH]; WCHAR name[32]; uint32_t ms; } FbSong;
+typedef struct { WCHAR name[32]; int first, count; } FbTrack;
+
+static FbSong  s_st_song[ST_MAX_SONGS];
+static int      s_st_nsongs;
+static FbTrack s_st_track[ST_MAX_TRACKS];
+static int      s_st_ntracks;
+
+/* A WMA's length from its ASF File Properties object, in ms; 0 if unknown. */
+static uint32_t fb_wma_ms(const char *path)
+{
+    static const unsigned char fp_guid[16] = { 0xA1, 0xDC, 0xAB, 0x8C, 0x47, 0xA9, 0xCF, 0x11,
+                                               0x8E, 0xE4, 0x00, 0xC0, 0x0C, 0x20, 0x53, 0x65 };
+    unsigned char d[8192];
+    uint32_t n, i, off = 30, ms = 0;
+    size_t got;
+    FILE *f = fopen(path, "rb");
+    if (!f)
+        return 0;
+    got = fread(d, 1, sizeof d, f);
+    fclose(f);
+    if (got < 30)
+        return 0;
+    memcpy(&n, d + 24, 4);
+    for (i = 0; i < n && off + 24 <= got; i++) {
+        uint64_t size, play, preroll;
+        memcpy(&size, d + off + 16, 8);
+        if (!memcmp(d + off, fp_guid, 16) && off + 24 + 64 <= got) {
+            memcpy(&play, d + off + 24 + 40, 8);       /* 100 ns units */
+            memcpy(&preroll, d + off + 24 + 56, 8);    /* ms */
+            ms = (uint32_t)(play / 10000 - preroll);
+        }
+        if (size < 24)
+            break;
+        off += (uint32_t)size;
+    }
+    return ms;
+}
+
+/* "Title - Artist" when it fits the database's 31 characters, else the title. */
+static void fb_song_name(WCHAR out[32], const char *title, const char *artist)
+{
+    char both[160];
+    snprintf(both, sizeof both, "%s by %s", title, artist);   /* DM2's font has no hyphen */
+    MultiByteToWideChar(CP_ACP, 0, artist && *artist && strlen(both) <= 31 ? both : title,
+                        -1, out, 32);
+    out[31] = 0;
+}
+
+static void fb_add_song(const char *path, const char *title, const char *artist)
+{
+    FbSong *s;
+    if (s_st_nsongs >= ST_MAX_SONGS || GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES)
+        return;
+    s = &s_st_song[s_st_nsongs++];
+    snprintf(s->path, sizeof s->path, "%s", path);
+    fb_song_name(s->name, title, artist);
+    s->ms = fb_wma_ms(path);
+}
+
+static char *fb_trim(char *s)
+{
+    char *e;
+    while (*s == ' ' || *s == '\t')
+        s++;
+    e = s + strlen(s);
+    while (e > s && (e[-1] == ' ' || e[-1] == '\t' || e[-1] == '\r' || e[-1] == '\n'))
+        *--e = 0;
+    return s;
+}
+
+/* One mod's soundtrack.txt: its songs appended, its soundtrack named. */
+static void fb_read_soundtrack(const char *mod_dir)
+{
+    char path[MAX_PATH], line[512];
+    FILE *f;
+    FbTrack *t;
+
+    snprintf(path, sizeof path, "%s\\soundtrack.txt", mod_dir);
+    if (!(f = fopen(path, "r")) || s_st_ntracks >= ST_MAX_TRACKS) {
+        if (f) fclose(f);
+        return;
+    }
+    t = &s_st_track[s_st_ntracks];
+    memset(t, 0, sizeof *t);
+    t->first = s_st_nsongs;
+    {
+        const char *slash = strrchr(mod_dir, '\\');
+        MultiByteToWideChar(CP_ACP, 0, slash ? slash + 1 : mod_dir, -1, t->name, 32);
+    }
+    while (fgets(line, sizeof line, f)) {
+        char *l = fb_trim(line), *title, *artist, *bar;
+        if (!*l || *l == '#')
+            continue;
+        if (!_strnicmp(l, "name:", 5)) {
+            MultiByteToWideChar(CP_ACP, 0, fb_trim(l + 5), -1, t->name, 32);
+            t->name[31] = 0;
+            continue;
+        }
+        if (!(bar = strchr(l, '|')))
+            continue;
+        *bar = 0;
+        title = bar + 1;
+        artist = "";
+        if ((bar = strchr(title, '|')) != NULL) {
+            *bar = 0;
+            artist = fb_trim(bar + 1);
+        }
+        snprintf(path, sizeof path, "%s\\%s", mod_dir, fb_trim(l));
+        for (bar = path; *bar; bar++)
+            if (*bar == '/') *bar = '\\';
+        fb_add_song(path, fb_trim(title), artist);
+    }
+    fclose(f);
+    t->count = s_st_nsongs - t->first;
+    if (t->count) {
+        fprintf(stderr, "[BOOT] soundtrack \"%S\": %d songs\n", t->name, t->count);
+        s_st_ntracks++;
+    }
+}
+
+static void fb_soundtracks(void)
+{
+    const char *user = getenv("RECOMP_SAVE_DIR"), *mods = getenv("RECOMP_MODS");
+    char music[MAX_PATH], path[MAX_PATH], dir[MAX_PATH];
+    static unsigned char db[(0x65 + ST_MAX_SONGS / 6 + 1) * 512];
+    int i, k, ngroups = 0;
+    FILE *f;
+
+    if (!user || !*user)
+        return;
+    s_st_nsongs = s_st_ntracks = 0;
+    while (mods && *mods) {
+        const char *end = strchr(mods, ';');
+        size_t n = end ? (size_t)(end - mods) : strlen(mods);
+        if (n && n < sizeof dir) {
+            memcpy(dir, mods, n);
+            dir[n] = 0;
+            fb_read_soundtrack(dir);
+        }
+        mods = end ? end + 1 : NULL;
+    }
+    snprintf(music, sizeof music, "%s\\TDATA", user);
+    CreateDirectoryA(music, NULL);
+    strcat(music, "\\FFFE0000");
+    CreateDirectoryA(music, NULL);
+    strcat(music, "\\MUSIC");
+    snprintf(path, sizeof path, "%s\\ST.DB", music);
+    if (!s_st_nsongs) {
+        DeleteFileA(path);      /* no mod music: the game's own soundtrack only */
+        return;
+    }
+    CreateDirectoryA(music, NULL);
+    for (i = 0; i < s_st_ntracks; i++)
+        if (s_st_track[i].count > 32) {
+            fprintf(stderr, "[BOOT] soundtrack \"%S\": %d songs, the first 32 kept\n",
+                    s_st_track[i].name, s_st_track[i].count);
+            s_st_track[i].count = 32;
+        }
+
+    memset(db, 0, sizeof db);
+    for (i = 0; i < s_st_ntracks; i++) {
+        FbTrack *t = &s_st_track[i];
+        uint32_t *rec = (uint32_t *)(db + (1 + i) * 512), total = 0;
+        uint32_t id = (uint32_t)i + 1;
+        WCHAR *name = (WCHAR *)(db + (1 + i) * 512 + 352);
+
+        ((uint32_t *)db)[3 + i] = id;            /* header: soundtrackIds[] */
+        snprintf(dir, sizeof dir, "%s\\%04x", music, id);
+        CreateDirectoryA(dir, NULL);
+        rec[0] = 0x21371;
+        rec[1] = id;
+        rec[2] = (uint32_t)t->count;
+        for (k = 0; k < t->count; k++) {
+            FbSong *s = &s_st_song[t->first + k];
+            int g = k / 6, j = k % 6;
+            uint32_t song_id = (id << 16) | (uint32_t)k;
+            uint32_t *grp;
+            if (j == 0) {
+                if (0x65 + ngroups >= (int)(sizeof db / 512))
+                    break;
+                rec[3 + g] = (uint32_t)ngroups;
+                grp = (uint32_t *)(db + (0x65 + ngroups) * 512);
+                grp[0] = 0x31073;
+                grp[1] = id;
+                grp[2] = (uint32_t)ngroups;
+                ngroups++;
+            }
+            grp = (uint32_t *)(db + (0x65 + rec[3 + g]) * 512);
+            grp[4 + j] = song_id;
+            grp[10 + j] = s->ms;
+            memcpy((WCHAR *)(grp + 16) + j * 32, s->name, 32 * sizeof(WCHAR));
+            total += s->ms;
+            snprintf(path, sizeof path, "%s\\%08x.WMA", dir, song_id);
+            {
+                WIN32_FILE_ATTRIBUTE_DATA a, b;
+                int same = GetFileAttributesExA(path, GetFileExInfoStandard, &a)
+                        && GetFileAttributesExA(s->path, GetFileExInfoStandard, &b)
+                        && a.nFileSizeLow == b.nFileSizeLow && a.nFileSizeHigh == b.nFileSizeHigh;
+                if (!same) {
+                    DeleteFileA(path);
+                    if (!CreateHardLinkA(path, s->path, NULL))
+                        CopyFileA(s->path, path, FALSE);
+                }
+            }
+        }
+        rec[3 + 84] = total;
+        memcpy(name, t->name, 32 * sizeof(WCHAR));
+    }
+    ((uint32_t *)db)[0] = 1;                       /* header: version */
+    ((uint32_t *)db)[1] = (uint32_t)s_st_ntracks;
+    ((uint32_t *)db)[2] = (uint32_t)s_st_ntracks + 1;
+    ((uint32_t *)db)[103] = (uint32_t)ngroups;     /* next song group id */
+    snprintf(path, sizeof path, "%s\\ST.DB", music);
+    if ((f = fopen(path, "wb")) != NULL) {
+        fwrite(db, 1, (size_t)(0x65 + ngroups) * 512, f);
+        fclose(f);
+        fprintf(stderr, "[BOOT] soundtracks: %d, %d songs\n", s_st_ntracks, s_st_nsongs);
+    }
+}
+
+
 extern void xbox_LauncherRun(const char *version);
 extern int xbox_FramebufferWindowGpu(void);
 
@@ -841,6 +1130,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
         return 1;
     }
     fprintf(stderr, "[BOOT] game files: %s\n", s_game_dir);
+    fb_mods();
     if (!load_xbe(YOUR_GAME_XBE_PATH, &xbe_data, &xbe_size)) {
         MessageBoxA(NULL, "Failed to load default.xbe from the game folder.",
                     FB_APP, MB_ICONERROR);
@@ -934,6 +1224,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 #else
         fb_portable_saves(save_dir);
 #endif
+        fb_soundtracks();
         xbox_path_init(YOUR_GAME_DIR, save_dir);
     }
 

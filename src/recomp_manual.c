@@ -19,6 +19,7 @@
  */
 
 #include <stdio.h>
+#include <stdarg.h>
 #include <string.h>
 #include <stdint.h>
 
@@ -451,6 +452,189 @@ static DWORD WINAPI unlock_thread(LPVOID unused)
         }
     }
     return 0;
+}
+
+/* [lvl] Imported levels: Aggressive Inline's and BMX XXX's, converted into a
+ * mod by tools/levels/zaxis_to_dm2.py. Its levels.txt lists them, one
+ * "Name | FOLDER" a line; its media/Scene.txt adds a scene named FOLDER.
+ *
+ * The level select is a script toggler (MainMenu.SelectLevel, uilib.zal)
+ * whose value, 0-10 in Freeride (Root.CurrentRideType 3; 10 the Park
+ * Editor), a dozen native functions read through the 11-byte level tables
+ * at 0x1A0890 and 0x1A089C -- no room for more values. So the values stay
+ * and the imported levels come in pages after BMX 2's own (see below). On
+ * an imported page the native code still sees a stock level (its stats,
+ * its level number), while bmxmenuLevelStats (sub_00011C70, which writes
+ * the name, the text and the picture) is followed by the imported level's
+ * name, and the scene the game then loads, "Level%02d" (sub_0002C800
+ * through sub_0007D5B0), is the imported one's. Freeride only: the other
+ * ride types keep their stock list. Root.CurrentLevel and Root.CurrentRideType are
+ * bound to 0x1CAE30 and 0x1CAE38 (sub_00014000's sub_0007C760 calls). */
+#define FB_CUR_LEVEL     0x1CAE30u
+#define FB_RIDE_TYPE     0x1CAE38u
+#define FB_SCRIPT_ROOT   0x2BD004u
+#define FB_RIDE_FREE     3u       /* Root.CurrentRideType: Freeride */
+#define FB_PAGE          9         /* imported levels a page */
+
+typedef struct { char name[64], folder[32]; } FbImported;
+static FbImported s_imported[100];
+static int s_imported_count = -1;
+static int s_page;
+
+static void imported_load(void)
+{
+    const char *mods = getenv("RECOMP_MODS");
+    s_imported_count = 0;
+    while (mods && *mods) {
+        const char *end = strchr(mods, ';');
+        size_t n = end ? (size_t)(end - mods) : strlen(mods);
+        char path[512], line[256];
+        FILE *f;
+        if (n && n < sizeof path - 16) {
+            memcpy(path, mods, n);
+            strcpy(path + n, "\\levels.txt");
+            if ((f = fopen(path, "r")) != NULL) {
+                int before = s_imported_count;
+                while (fgets(line, sizeof line, f) && s_imported_count < 100) {
+                    char name[64], folder[32], *c;
+                    if (line[0] == '#' || sscanf(line, " %63[^|]| %31[^| \t\r\n]", name, folder) != 2)
+                        continue;
+                    n = strlen(name);
+                    while (n && (name[n - 1] == ' ' || name[n - 1] == '\t'))
+                        name[--n] = 0;
+                    for (c = name; *c; c++)          /* the script's quotes and braces */
+                        if (*c == '"' || *c == '{' || *c == '}')
+                            *c = '\'';
+                    snprintf(s_imported[s_imported_count].name, 64, "%s", name);
+                    snprintf(s_imported[s_imported_count].folder, 32, "%s", folder);
+                    s_imported_count++;
+                }
+                fclose(f);
+                if (s_imported_count > before)
+                    fprintf(stderr, "[FB] %d imported levels (%s)\n", s_imported_count - before, path);
+            }
+        }
+        mods = end ? end + 1 : NULL;
+    }
+}
+
+static int imported_count(void)
+{
+    if (s_imported_count < 0)
+        imported_load();
+    return s_imported_count;
+}
+
+/* Runs one script command, as the game's own code does (sub_00076D00 with
+ * the script root), from a buffer on the guest stack. */
+extern void sub_00076D00(void);
+static void fb_script(const char *fmt, ...)
+{
+    uint32_t save = g_esp, buf;
+    va_list ap;
+    g_esp -= 0x240;
+    buf = g_esp + 0x20;
+    va_start(ap, fmt);
+    vsnprintf((char *)XBOX_PTR(buf), 0x200, fmt, ap);
+    va_end(ap);
+    if (getenv("FB_LVL_TRACE")) { fprintf(stderr, "[FB] script: %s\n", (char *)XBOX_PTR(buf)); fflush(stderr); }
+    g_esp -= 4; MEM32(g_esp) = buf;
+    g_esp -= 4; MEM32(g_esp) = MEM32(FB_SCRIPT_ROOT);
+    g_esp -= 4; MEM32(g_esp) = 0x00011CBAu;     /* as the original's call */
+    sub_00076D00();
+    g_esp = save;
+}
+
+
+/* Pages: the toggler runs 0-10 in Freeride, 10 being the Park Editor (the
+ * main menu has its own). With imported levels, stepping onto 10 from BMX 2's
+ * last level turns to the first imported page instead. An imported page puts
+ * its nine levels on 1-9: stepping onto 0 turns back a page, onto 10 (or
+ * past its last level) forward, and past the last page round to BMX 2's
+ * first level. (The toggler's WrapAround cannot be set from a script here:
+ * the property's setter crashes, sub_00094420.) */
+static int imported_on_page(void)
+{
+    int v = (int)MEM32(FB_CUR_LEVEL), k = (s_page - 1) * FB_PAGE + v - 1;
+    return s_page > 0 && v >= 1 && v <= FB_PAGE && k < s_imported_count ? k : -1;
+}
+
+extern void sub_00011C70_gen(void);
+void sub_00011C70(void)
+{
+    /* The original pops its return address (and any argument) off the
+     * guest stack: the stack is left as it leaves it, and a second call
+     * puts back what the first popped. */
+    uint32_t entry = g_esp, after, popped[4];
+    int n, v, pages, k, want, i;
+    for (i = 0; i < 4; i++)
+        popped[i] = MEM32(entry + 4 * i);
+    sub_00011C70_gen();
+    after = g_esp;
+    n = imported_count();
+    if (!n)
+        return;
+    if (MEM32(FB_RIDE_TYPE) != FB_RIDE_FREE) {
+        s_page = 0;
+        return;
+    }
+    v = (int)MEM32(FB_CUR_LEVEL);
+    pages = 1 + (n + FB_PAGE - 1) / FB_PAGE;
+    if (getenv("FB_LVL_TRACE")) { fprintf(stderr, "[FB] level select: value %d page %d (stack %+d)\n", v, s_page, (int)(after - entry)); fflush(stderr); }
+    want = v;
+    if (s_page == 0) {
+        if (v == FB_PAGE + 1) {                       /* the Park Editor's place */
+            s_page = 1;
+            want = 1;
+        }
+    } else {
+        int last = n - (s_page - 1) * FB_PAGE;      /* the page's last value */
+        if (last > FB_PAGE)
+            last = FB_PAGE;
+        if (v == 0) {
+            s_page--;
+            want = FB_PAGE;                           /* a full page, or BMX 2's last level */
+        } else if (v > last) {
+            if (++s_page == pages) {
+                s_page = 0;
+                want = 0;
+            } else
+                want = 1;
+        }
+    }
+    if (want != v) {
+        MEM32(FB_CUR_LEVEL) = (uint32_t)want;
+        fb_script("SET MainMenu.SelectLevel.CurValue {%d}", want);
+        g_esp = entry;
+        for (i = 0; i < 4 && entry + 4 * (uint32_t)i < after; i++)
+            MEM32(entry + 4 * i) = popped[i];
+        sub_00011C70_gen();
+        g_esp = after;
+    }
+    if ((k = imported_on_page()) >= 0) {
+        fb_script("SET MainMenu.SelectLevel.Frame.LevelName.Text {\"%s\"}", s_imported[k].name);
+        fb_script("SET MainMenu.SelectLevel.TextScroll.Text {\"Imported level %d of %d. Free riding.\"}", k + 1, n);
+        fb_script("SET MainMenu.SelectLevel.LevelModel.Material {\"Levels.level10\"}");
+    }
+    g_esp = after;
+}
+
+/* sub_0007D5B0(name): starts loading the scene `name`. "LevelNN" from the
+ * level select, while an imported level is showing, is that level's. */
+extern void sub_0007D5B0_gen(void);
+void sub_0007D5B0(void)
+{
+    uint32_t arg = MEM32(g_esp + 4);
+    char *name = arg ? (char *)XBOX_PTR(arg) : NULL;
+    int k;
+    if (name && strlen(name) == 7 && !strncmp(name, "Level", 5) &&
+        MEM32(FB_RIDE_TYPE) == FB_RIDE_FREE && imported_count() && (k = imported_on_page()) >= 0) {
+        fprintf(stderr, "[FB] imported level %d: %s (scene %s in place of %s)\n",
+                k, s_imported[k].name, s_imported[k].folder, name);
+        fflush(stderr);
+        snprintf(name, 32, "%s", s_imported[k].folder);
+    }
+    sub_0007D5B0_gen();
 }
 
 void fb_manual_init(void)
