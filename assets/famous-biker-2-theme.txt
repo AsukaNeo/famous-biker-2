@@ -10,5 +10,5 @@ dim     = #84848A
 value   = #FFFFFF
 hot     = #FF3C3C
 font    = Segoe UI
-heading = Impact
+heading = Bahnschrift
 caps    = 1
