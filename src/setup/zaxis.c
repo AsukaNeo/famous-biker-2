@@ -623,6 +623,8 @@ static uint32_t surface_from_ai(uint32_t v)
  * flags | w1, w2, w3, tex, 1, 1]), with or without a texture: BMX 2 takes
  * bit 0 of its last word (byte 0x44) as "a texture handle at +0xA0" and
  * follows it (sub_000A8990). No stage: all zero. */
+#define FB_BLEND_MARK 0x5A584200u   /* "ZXB" */
+
 static int mati_back(Ctx *c, Chunk *k)
 {
     uint32_t w[40], v[39];
@@ -641,9 +643,19 @@ static int mati_back(Ctx *c, Chunk *k)
     for (i = 18; i < 39; i++)
         v[i] = 0;
     if (v[10]) {
-        uint32_t *s = &v[11], flags = s[1] & 0xFF, blend = (s[0] >> 16) & 0xF;
-        s[0] = flags | (blend << 8);
+        /* The later games' stage: word 0 = 1 | blend << 16 (0 opaque, 1 alpha
+         * test, 2 constant-alpha glass, 3 additive, 4 subtractive shadows and
+         * stains, 5 alpha blend), word 1 bits 0/1 = clamp U/V. BMX 2 reads
+         * only word 0: bits 10/12 clamp U/V and 0x20 alpha blend; words 1-3
+         * are never read, so word 2 carries the blend for the game's [blend]
+         * hook (FB_BLEND_MARK | BMX 2 blend mode, 0x10 = alpha test). */
+        uint32_t *s = &v[11], clamp = s[1] & 3, x = 0, mode;
+        if ((s[0] & 0xFF) == 1 && (s[6] & 3) == 1)
+            x = (s[0] >> 16) & 0xF;
+        mode = x == 2 || x == 5 ? 1 : x == 3 ? 2 : x == 4 ? 3 : 0;
+        s[0] = 0x1C | (clamp & 1) << 10 | (clamp >> 1) << 12 | (mode ? 0x20 : 0);
         s[1] &= ~0xFFu;
+        s[2] = FB_BLEND_MARK | mode | (x == 1 ? 0x10 : 0);
         s[5] = 0;
         s[6] = 0;
     } else

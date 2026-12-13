@@ -54,14 +54,23 @@ FACE_FROM_AI = {0: 0, 1: 1, 2: 2, 3: 3, 0xD: 9}
 
 # ---- .GEO ------------------------------------------------------------------
 
+BLEND_MARK = 0x5A584200     # "ZXB" | BMX 2 blend mode, in stage word 2
+
+
 def stage_back(s):
-    """An Aggressive Inline stage [1 | blend << 16, flags | w1, w2, w3, tex,
-    1, 1] as BMX 2's [flags | blend << 8, w1, w2, w3, tex, 0, 0] -- a stage
-    without a texture too: BMX 2 reads bit 0 of the last word (MATI byte
-    0x44) as "has a texture handle at +0xA0" and follows it (sub_000A8990,
-    a crash once such a material is drawn)."""
-    flags, blend = s[1] & 0xFF, (s[0] >> 16) & 0xF
-    return [flags | (blend << 8), s[1] & ~0xFF & 0xFFFFFFFF, s[2], s[3], s[4], 0, 0]
+    """An Aggressive Inline / BMX XXX stage [1 | blend << 16, clamp | w1, w2,
+    w3, tex, 1, 1] as BMX 2's [0x1C | clampU << 10 | clampV << 12 | 0x20 if
+    blended, w1, mark, w3, tex, 0, 0]. The later games' blend: 0 opaque, 1
+    alpha test, 2 constant-alpha glass, 3 additive, 4 subtractive (shadows,
+    stains), 5 alpha blend. BMX 2 reads only word 0 (0x20 = alpha blend);
+    word 2 carries the blend mode for the game's [blend] hook. Always
+    rewritten, texture or not: BMX 2 treats bit 0 of the last word (MATI byte
+    0x44) as "has a texture handle at +0xA0" (sub_000A8990)."""
+    clamp = s[1] & 3
+    x = (s[0] >> 16) & 0xF if (s[0] & 0xFF) == 1 and (s[6] & 3) == 1 else 0
+    mode = {2: 1, 3: 2, 4: 3, 5: 1}.get(x, 0)
+    w0 = 0x1C | (clamp & 1) << 10 | (clamp >> 1) << 12 | (0x20 if mode else 0)
+    return [w0, s[1] & ~0xFF & 0xFFFFFFFF, BLEND_MARK | mode | (0x10 if x == 1 else 0), s[3], s[4], 0, 0]
 
 
 def mati_back(from_ai):

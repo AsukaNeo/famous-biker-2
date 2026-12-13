@@ -637,6 +637,35 @@ void sub_0007D5B0(void)
     sub_0007D5B0_gen();
 }
 
+/* [blend] Imported levels' blend modes. sub_000A8240 decodes a MATI's
+ * texture stages into the material (cdecl: material, file words): from stage
+ * word 0 only clamp U/V and 0x20 = alpha blend (blend mode byte +0x48 = 1,
+ * +8 bit 2). BMX 2's renderer (sub_000A8990) also has mode 2 (src alpha +
+ * one, additive) and 3 (reverse subtract one/one), which the later games use
+ * for lights and for shadow/stain decals; no BMX 2 file can ask for them, so
+ * drawn as alpha blend those decals came out as black patches. fb_setup's
+ * converter puts the later game's blend in stage word 2, which BMX 2 never
+ * reads: 0x5A5842 ("ZXB") << 8 | mode, 0x10 = alpha test. */
+#define FB_BLEND_MARK 0x5A584200u
+extern void sub_000A8240_gen(void);
+void sub_000A8240(void)
+{
+    uint32_t mat = MEM32(g_esp + 4), file = MEM32(g_esp + 8), w2, mode;
+    sub_000A8240_gen();
+    if (!mat || !file || !MEM32(file + 0x28))
+        return;
+    w2 = MEM32(file + 0x34);
+    if ((w2 & 0xFFFFFF00u) != FB_BLEND_MARK)
+        return;
+    mode = w2 & 3;
+    if (mode) {
+        MEM8(mat + 0x48) = (uint8_t)mode;
+        MEM32(mat + 8) |= 4;
+    }
+    if (w2 & 0x10)
+        MEM32(mat + 8) |= 2;
+}
+
 void fb_manual_init(void)
 {
     {
