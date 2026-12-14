@@ -3,8 +3,8 @@ A recompilation of Dave Mirra Freestyle BMX 2 for the original Xbox, running
 natively on Windows.
 https://github.com/AsukaNeo/famous-biker-2
 
-This is a BETA. ProQuest, Session, Free Ride and all ten levels play at 60 fps,
-but expect rough edges. Report problems at
+ProQuest, Session, Free Ride and all ten levels play at 60 fps. Report
+problems at
 https://github.com/AsukaNeo/famous-biker-2/issues (describe what happened;
 never attach game files).
 
@@ -12,7 +12,8 @@ WHAT YOU NEED
   - Your own copy of Dave Mirra Freestyle BMX 2 for the original Xbox, North
     American release: its disc image (.iso) or its files (default.xbe and the
     rest of the disc). Nothing from the game is included in this download.
-  - Windows 10 or 11, 64-bit, and a graphics card with Direct3D 11.
+  - Windows 10 or 11, 64-bit, and a graphics card with Vulkan 1.3 or
+    Direct3D 11.
   - An Xbox-style controller is recommended.
 
 FIRST START
@@ -38,6 +39,11 @@ SETTINGS AND SAVES
   - F10 or Back+Start: settings (render resolution, frame rate, filtering,
     controls), with Exit to Windows. F11 or Alt+Enter: windowed / full
     screen. F12: screenshot.
+  - The game draws on your graphics card with Vulkan, and Direct3D 11 if
+    Vulkan won't start. If the picture is wrong on your graphics card, choose
+    Renderer: GPU (Direct3D 11), or Software, on the Graphics tab.
+  - Shader, on the Graphics tab: RetroArch presets over the finished picture
+    (CRT looks, FSR, sharpening). Off by default; see shaders\README.txt.
   - famousbiker2.ini, written next to the exe when you save settings, holds
     them. Deleting it goes back to the defaults.
   - The game saves from Options > Save Game. Saves are kept in the "saves"
@@ -50,3 +56,7 @@ LEGAL
   Parts of the xboxrecomp toolkit compiled into it are LGPL-2.1 (from xemu);
   their source is available at https://github.com/sp00nznet/xboxrecomp and
   this project's patch at https://github.com/AsukaNeo/famous-biker-2.
+  glslang is compiled in for the Vulkan renderer (licenses folder).
+  The Shader setting uses librashader (MPL-2.0), included unmodified as
+  librashader.dll; where its source is, and its licence, are in the licenses
+  folder. The shader presets keep their own licences (shaders\README.txt).

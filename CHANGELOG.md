@@ -1,0 +1,73 @@
+# Changelog
+
+What changed in each download. The [Releases](https://github.com/AsukaNeo/famous-biker-2/releases)
+page has the zips.
+
+## 1.0.0 (2026-12-13)
+
+The first full release.
+
+- **Vulkan is the default renderer.** It needs a little less of the CPU
+  and GPU than Direct3D 11, which helps on lower-spec PCs, and it's the
+  way towards Linux. Direct3D 11 is still under Settings > Graphics >
+  Renderer (`renderer=gpu` in the ini), and the game falls back to it if
+  Vulkan won't start. An ini that already says `renderer=gpu` keeps
+  Direct3D 11. Building it yourself doesn't need the Vulkan SDK.
+- **Levels and music from Aggressive Inline and BMX XXX.** `fb_setup.exe`
+  converts your own copies: 9 levels from *Aggressive Inline* and 8 from
+  *BMX XXX* join Freeride's level select after BMX 2's own, and their
+  41 songs become two soundtracks in the pause menu. Their shadows and
+  stains draw blended as in the games they came from.
+- **New menus.** The title card is a row of buttons under the logo, and
+  the settings are a sidebar of categories (Display, Graphics, Controls,
+  System, About) with a description of the selected setting beside it.
+  Switches and sliders show their state at a glance, and the button
+  prompts follow what you're holding: Xbox, PlayStation or the keyboard.
+  All of AsukaNeo's ports share this layout. The About tab links the
+  other ports and the Ko-fi page.
+- **Render scale up to 8x** the Xbox resolution (5120x3840).
+- **SMAA and FSR 1.** Anti-aliasing (Settings > Graphics) offers SMAA
+  beside FXAA, and the window filter adds FSR 1, AMD's upscaler.
+- **Sharper HUD and menus at high resolutions.** HUD and menu upscaling
+  (Graphics tab) redraws the game's 2D art 2x or 4x larger with
+  Super-xBR, in the background, so nothing stutters.
+- **Brightness** on the Graphics tab, 50% to 150%.
+- **RetroArch shaders.** The Shader setting runs presets from the
+  `shaders` folder over the finished picture: CRT looks (crt-lottes,
+  crt-hyllian, crt-beans-fast and more), scanlines, FSR, adaptive-sharpen
+  and NVIDIA NIS, through librashader.
+- **Fewer first-time stutters.** Compiled shaders and Vulkan pipelines are
+  kept in a `shadercache` folder.
+- **Renderer fixes:** alpha-tested cut-outs keep their shape in the
+  distance, and bloom passes read a properly averaged image at high render
+  resolutions.
+- **Smoother frame generation**, with sharper edges and a steadier HUD.
+- **Hitch log:** a frame that stays on screen far longer than usual gets a
+  `[HITCH]` line in `xbox_kernel.log`, with the time.
+- **No more piled-up copies when the game sits idle.** Left at the title
+  screen, the game restarts itself every few minutes. Each
+  restart used to leave the old copy waiting in the background with about
+  550 MB of memory; now only the newest copy stays, and closing it ends them all.
+- **Vulkan visibility tests** keep their results: the game runs hundreds a
+  frame, and a slot is no longer reused while the GPU still has it.
+
+## 0.9.1-beta (2026-12-11)
+
+- Built on xboxrecomp v0.19.0: 32 worker stacks, each new thread at its
+  own interrupt level, FPU state saved and restored, and the 32-bit divide
+  reading its divisor once.
+- Four recompiler fixes from apexJCL's blinx2 fork: atomic `xchg` with
+  memory, zero-flag joins, shifts by a zero count, and read-modify-write
+  reading memory once.
+- Sound voices that DirectSound drops from its list are put back, so the
+  game can't wait forever on one (upstream PR #402 by moff3tt).
+- 16-bit surfaces are cleared with the right colour (upstream PR #410 by
+  ThePhilosophicalOne).
+
+## 0.9.0-beta (2026-12-03)
+
+The first beta: intros, menus, ProQuest, Session and Free Ride, audio,
+saving and loading, at 60 fps on a Direct3D 11 renderer up to 4x the
+Xbox resolution. A title card with settings, the F10 settings menu,
+frame rates above 60 and frame generation, a controller with rumble or
+the keyboard, and every level, bike and rider unlocked from the start.

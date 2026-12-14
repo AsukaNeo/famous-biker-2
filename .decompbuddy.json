@@ -1,0 +1,5 @@
+{
+  "title": "Dave Mirra Freestyle BMX 2 (Famous Biker 2)",
+  "description": "Famous Biker 2 is Dave Mirra Freestyle BMX 2 for the original Xbox, recompiled to run natively on Windows: no emulator. ProQuest, Session and Free Ride play at 60 fps in all ten levels, with Vulkan or Direct3D 11 rendering up to 8x the Xbox resolution, SMAA and FSR 1, HUD upscaling, RetroArch shaders and controller or keyboard. If you own Aggressive Inline or BMX XXX too, their levels and music can be imported.",
+  "install_notes": "Needs your own Dave Mirra Freestyle BMX 2 for the original Xbox, the North American release (version 1, title ID 41430001), as a disc image (.iso) or its files (default.xbe and the rest of the disc). Unzip the release anywhere outside Program Files, run famous_biker_2.exe and point it at your disc image or default.xbe, or drop either onto the exe. It checks the release first; a disc image is unpacked into a game folder next to the exe, which takes about 4 GB. For the extra levels and music, run fb_setup.exe and give it your own Aggressive Inline and BMX XXX. Needs 64-bit Windows 10 or 11 and a graphics card with Vulkan 1.3 or Direct3D 11."
+}

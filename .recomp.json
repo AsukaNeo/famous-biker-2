@@ -14,7 +14,7 @@
     "Windows"
   ],
   "toolchain": "Xboxrecomp",
-  "approach": "Static recompilation of the XBE to C with xboxrecomp; NV2A pushbuffers drawn by a Direct3D 11 back end, with the game's visibility tests answered asynchronously so levels hold 60 fps",
+  "approach": "Static recompilation of the XBE to C with xboxrecomp; NV2A pushbuffers drawn by a Vulkan back end (Direct3D 11 as the alternative and fallback), with the game's visibility tests answered asynchronously so levels hold 60 fps",
   "started": "2026-11-29",
   "maintainers": [
     {
@@ -33,7 +33,6 @@
     }
   ],
   "tags": [
-    "beta",
     "upscaling",
     "launcher",
     "high-framerate"
@@ -42,6 +41,5 @@
     "Widescreen (Hor+ like Aggro Royale's)",
     "Testing two-player modes",
     "Testing on more graphics cards"
-  ],
-  "notes": "Beta (0.9). Menus, ProQuest, Session and Free Ride play at 60 fps on a Direct3D 11 renderer, up to 4x the Xbox resolution, with frame rates above 60 and frame generation. Every level, bike and rider unlocked by default (optional). Title card with settings, F10 overlay, controller with rumble, keyboard. Needs your own North American copy. Known: 4:3 only for now."
+  ]
 }

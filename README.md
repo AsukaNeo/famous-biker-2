@@ -8,11 +8,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AsukaNeo/famous-biker-2/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AsukaNeo/famous-biker-2?include_prereleases&label=download&color=e8141e"></a>
-  <img alt="Status: beta" src="https://img.shields.io/badge/status-beta-orange">
+  <a href="https://github.com/AsukaNeo/famous-biker-2/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AsukaNeo/famous-biker-2?label=download&color=e8141e"></a>
   <img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows-blue">
   <img alt="Original: Xbox" src="https://img.shields.io/badge/original-Xbox-107C10">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-lightgrey"></a>
+</p>
+
+<p align="center">
+  <a href="https://decompbuddy.com/games/dave-mirra-freestyle-bmx-2-famous-biker-2-xbox"><img alt="Listed on Decomp Buddy" src="https://decompbuddy.com/badge.svg"></a>
+  <a href="https://decompbuddy.com/games/dave-mirra-freestyle-bmx-2-famous-biker-2-xbox?install"><img alt="Install With Decomp Buddy" src="https://decompbuddy.com/install-button.svg"></a>
 </p>
 
 <p align="center">
@@ -20,16 +24,17 @@
   &nbsp;·&nbsp; <a href="#getting-started">Getting started</a>
   &nbsp;·&nbsp; <a href="#settings">Settings</a>
   &nbsp;·&nbsp; <a href="#if-something-goes-wrong">Troubleshooting</a>
-  &nbsp;·&nbsp; <a href="https://github.com/AsukaNeo/famous-biker-2/issues">Report a bug</a>
+  &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
+  &nbsp;·&nbsp; <a href="https://github.com/AsukaNeo/famous-biker-2/issues/new/choose">Report a bug</a>
   &nbsp;·&nbsp; <a href="#more-ports">More ports</a>
   &nbsp;·&nbsp; <a href="https://ko-fi.com/asukaneo">Support on Ko-fi</a>
 </p>
 
 > [!NOTE]
-> **Beta.** The menus, ProQuest, Session and Free Ride play at a steady 60 fps,
-> and every level is unlocked from the start. Widescreen isn't there yet. If
-> you hit something, please
-> [open an issue](https://github.com/AsukaNeo/famous-biker-2/issues).
+> Version 1.0. The menus, ProQuest, Session and Free Ride play at a steady 60
+> fps, and every level is unlocked from the start. Widescreen isn't there yet.
+> If you hit something, please
+> [open an issue](https://github.com/AsukaNeo/famous-biker-2/issues/new/choose).
 
 ## About
 
@@ -43,9 +48,9 @@ and frame rates on top. Nothing from the game is included here.
 
 | | Xbox | Famous Biker 2 |
 |---|---|---|
-| Resolution | 640x480 | Up to 2560x1920 |
+| Resolution | 640x480 | Up to 5120x3840 |
 | Frame rate | 60 | 60, 120 or your display's refresh rate, plus optional frame generation |
-| Image options | None | Anisotropic filtering, sharpening and FXAA |
+| Image options | None | Anisotropic filtering, sharpening, FXAA or SMAA, FSR 1, HUD upscaling, brightness and RetroArch shaders |
 | Display | Your TV | Windowed or fullscreen |
 | Controls | Xbox pad | Any Xbox-style controller with rumble, or the keyboard |
 | Unlocks | Earned in ProQuest | Every level, bike and rider from the start (optional) |
@@ -54,7 +59,7 @@ and frame rates on top. Nothing from the game is included here.
 ## Status
 
 - ✅ Intros, menus, ProQuest, Session and Free Ride, audio, saving and loading
-- ✅ GPU renderer (Direct3D 11), up to 4x the Xbox's resolution
+- ✅ GPU renderer, Vulkan or Direct3D 11, up to 8x the Xbox's resolution
 - ✅ 60 fps in all ten levels, with short dips into the 50s in the busiest spots
 - ✅ A title card with settings, and an F10 settings menu over the game
 - 🚧 Widescreen: 4:3 only for now
@@ -70,7 +75,7 @@ graphics cards are very welcome.
 - *Dave Mirra Freestyle BMX 2* for the original Xbox, the **North American
   release**, as a disc image (`.iso`) or its files (`default.xbe` and the rest
   of the disc)
-- 64-bit Windows 10 or 11 and a graphics card that does Direct3D 11
+- 64-bit Windows 10 or 11 and a graphics card that does Vulkan 1.3 or Direct3D 11
 - About 4 GB of free disk space if you start from a disc image, which is
   unpacked next to the exe
 
@@ -150,10 +155,15 @@ the title card:
 
 - **Fullscreen**, **VSync**, **Scale** (fit, integer or stretch) and the
   **Filter** used to scale the picture to your window
-- **Renderer**: Direct3D 11 on the GPU, or the console's way on the CPU
-- **Render resolution**: up to 4x the Xbox's (2560x1920)
-- **Anisotropic filtering** up to 16x, **Sharpening** (AMD FidelityFX CAS) and
-  **FXAA**
+- **Renderer**: Vulkan (the default) or Direct3D 11 on the GPU, or the
+  console's way on the CPU. If Vulkan won't start, the game uses Direct3D 11
+- **Render resolution**: up to 8x the Xbox's (5120x3840)
+- **Anisotropic filtering** up to 16x, **Sharpening** (AMD FidelityFX CAS),
+  **Anti-aliasing** (FXAA or SMAA), and **FSR 1** as the window filter
+- **HUD and menu upscaling**, which redraws the game's 2D art 2x or 4x larger
+  with Super-xBR, and **Brightness**
+- **Shader**: RetroArch presets over the finished picture (CRT looks, FSR,
+  sharpening), from the `shaders` folder
 - **Frame generation** and an **FPS counter**
 - **Rumble**, an extra **stick dead zone** for worn sticks, and **square
   stick**, which stretches a modern pad's diagonals to the corners the way the
@@ -186,6 +196,9 @@ it, so grab it before you run the game again. If the picture freezes, a
 `famousbiker2_stall-….txt` report is written there too after ten seconds;
 attach that as well. Please don't attach game files.
 
+**The picture looks wrong.** Try Renderer: Direct3D 11, then Software, on the
+Graphics tab, and say which ones show it when you report it.
+
 **I want to go back to the default settings.** Delete `famousbiker2.ini`.
 
 **Where are my saves?** In the `saves` folder next to the exe. The game saves
@@ -211,6 +224,10 @@ with **Desktop development with C++**, [CMake](https://cmake.org/download/),
 4. `cmake -S . -B build -A x64`, then
    `cmake --build build --config Release --target famous_biker_2`.
 5. Run `build/Release/famous_biker_2.exe`.
+
+The Vulkan SDK isn't needed: without it, CMake downloads the Vulkan headers and
+glslang for the Vulkan renderer. `-DXBOXRECOMP_VULKAN=OFF` builds Direct3D 11
+only.
 
 For testing, `./run.sh <name>` runs the build with its log in
 `logs/<name>.log`, and `RECOMP_PAD_SCRIPT` drives it with scripted pad
