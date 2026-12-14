@@ -24,6 +24,14 @@ FIRST START
      here; a folder of game files is used where it is.
   3. Choose Play on the title card.
 
+EXTRA LEVELS AND MUSIC
+  Run fb_setup.exe and give it your own Aggressive Inline and BMX XXX (disc
+  images or folders). 9 Aggressive Inline levels and 8 BMX XXX levels join
+  Free Ride's level select after BMX 2's own (step right past the last
+  level), and their 41 songs become soundtracks in the pause menu (Options >
+  Music Soundtrack). The levels were never made for BMX 2, so expect rough
+  spots. Leaving a game out in the setup removes what it added.
+
 EVERYTHING UNLOCKED
   Every level, bike and rider is open from a fresh save, as the game's own
   unlock-everything cheat gives them. To play ProQuest as shipped instead, put

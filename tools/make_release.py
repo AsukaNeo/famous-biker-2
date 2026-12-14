@@ -70,10 +70,11 @@ def shader_files():
     return files
 
 # Published name -> source. Nothing else may be in the zip.
-def allow_list(game_exe):
+def allow_list(game_exe, setup_exe):
     lib = librashader_dir()
     return {
         "famous_biker_2.exe": game_exe,
+        "fb_setup.exe": setup_exe,              # imports levels and music from the player's other games
         "README.txt": None,                     # generated
         "licenses/FamousBiker2-LICENSE.txt": os.path.join(ROOT, "LICENSE"),
         "licenses/FamousBiker2-NOTICE.txt": os.path.join(ROOT, "NOTICE"),
@@ -172,17 +173,20 @@ def main():
     if not args.skip_build:
         run(["cmake", "-S", ".", "-B", BUILD, "-A", "x64", "-DFB_RELEASE=ON",
              "-DFB_VERSION=" + version])
-        run(["cmake", "--build", BUILD, "--config", "Release", "--target", "famous_biker_2", "--", "-m"])
+        run(["cmake", "--build", BUILD, "--config", "Release",
+             "--target", "famous_biker_2", "fb_setup", "--", "-m"])
     game = os.path.join(BUILD, "Release", "famous_biker_2.exe")
-    if not os.path.isfile(game):
-        sys.exit("no release exe at %s; build it first" % game)
+    setup = os.path.join(BUILD, "Release", "fb_setup.exe")
+    for exe in (game, setup):
+        if not os.path.isfile(exe):
+            sys.exit("no release exe at %s; build it first" % exe)
 
     name = "FamousBiker2-%s" % version
     stage = os.path.join(DIST, name)
     if os.path.isdir(stage):
         shutil.rmtree(stage)
     os.makedirs(os.path.join(stage, "licenses"))
-    files = allow_list(game)
+    files = allow_list(game, setup)
     for dest, src in files.items():
         if src:
             if not os.path.isfile(src):
@@ -201,7 +205,7 @@ def main():
         for dest in files:
             z.write(os.path.join(stage, *dest.split("/")), name + "/" + dest)
 
-    problems = verify(zip_path, list(files), (game,), args.xbe)
+    problems = verify(zip_path, list(files), (game, setup), args.xbe)
     if problems:
         for p in problems:
             print("PROBLEM:", p)
