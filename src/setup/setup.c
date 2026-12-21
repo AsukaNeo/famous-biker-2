@@ -68,9 +68,9 @@ typedef struct {
 
 static const Song AI_SONGS[] = {
     { "choiceisyoursremix.wma", "The Choice Is Yours",       "Black Sheep" },
-    { "Imacloudclean.wma",      "I'm a Cloud",               "" },
+    { "Imacloudclean.wma",      "I'm a Cloud",               "Boy Hits Car" },
     { "Youthofanation.wma",     "Youth of the Nation",       "P.O.D." },
-    { "Mondaymorning.wma",      "Monday Morning",            "" },
+    { "Mondaymorning.wma",      "Monday Morning",            "Student Rick" },
     { "Sellout.wma",            "Sellout",                   "Reel Big Fish" },
     { "Passingmeby.wma",        "Passing Me By",             "The Pharcyde" },
     { "Yourdisease.wma",        "Your Disease",              "Saliva" },
@@ -79,7 +79,7 @@ static const Song AI_SONGS[] = {
     { "Dontsweat.wma",          "Don't Sweat the Technique", "Eric B. and Rakim" },
     { "Song13edit.wma",         "Track 13",                  "" },
     { "Crawlinginthedark.wma",  "Crawling in the Dark",      "Hoobastank" },
-    { "Fallingforyou.wma",      "Falling for You",           "" },
+    { "Fallingforyou.wma",      "Falling for You",           "Student Rick" },
 };
 
 static const Song XXX_SONGS[] = {

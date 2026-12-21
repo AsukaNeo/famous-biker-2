@@ -29,8 +29,10 @@ EXTRA LEVELS AND MUSIC
   images or folders). 9 Aggressive Inline levels and 8 BMX XXX levels join
   Free Ride's level select after BMX 2's own (step right past the last
   level), and their 41 songs become soundtracks in the pause menu (Options >
-  Music Soundtrack). The levels were never made for BMX 2, so expect rough
-  spots. Leaving a game out in the setup removes what it added.
+  Music Soundtrack). With Every soundtrack on (Settings > Gameplay, on by
+  default) they play in turn with BMX 2's own songs. The levels were never
+  made for BMX 2, so expect rough spots. Leaving a game out in the setup
+  removes what it added.
 
 EVERYTHING UNLOCKED
   Every level, bike and rider is open from a fresh save, as the game's own
@@ -46,7 +48,9 @@ KNOWN PROBLEMS
 SETTINGS AND SAVES
   - F10 or Back+Start: settings (render resolution, frame rate, filtering,
     controls), with Exit to Windows. F11 or Alt+Enter: windowed / full
-    screen. F12: screenshot.
+    screen. F12: screenshot. F7: hide or show the HUD.
+  - The Gameplay tab: Every soundtrack, Shuffle, Song titles (the song and
+    its artist in the corner when one starts) and Hide HUD.
   - The game draws on your graphics card with Vulkan, and Direct3D 11 if
     Vulkan won't start. If the picture is wrong on your graphics card, choose
     Renderer: GPU (Direct3D 11), or Software, on the Graphics tab.

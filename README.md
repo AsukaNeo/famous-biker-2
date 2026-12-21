@@ -113,7 +113,9 @@ becomes a soundtrack in the pause menu.
 - **8 from *BMX XXX***: Rampage Park, UGP Roots Jam, The Dam, Mancos, Mullaly
   Park, Launch Pad, Sheep Hills, Syracuse
 - **41 songs**: 13 from *Aggressive Inline* and 28 from *BMX XXX*, each game as
-  its own soundtrack (Pause > Options > Music Soundtrack)
+  its own soundtrack (Pause > Options > Music Soundtrack). With **Every
+  soundtrack** on (the Gameplay tab, on by default), they play in turn with
+  BMX 2's own songs, with no need to pick them
 
 In Freeride, step right past BMX 2's last level (where the Park Editor was;
 the main menu still has it) to the imported levels, nine to a page. Step left
@@ -145,6 +147,7 @@ stick, **arrow keys** = d-pad.
 | Key | What it does |
 |---|---|
 | F10, or Back+Start | Settings menu |
+| F7 | Hide or show the HUD |
 | Alt+Enter or F11 | Windowed or fullscreen |
 | F12 | Screenshot |
 
@@ -169,6 +172,15 @@ the title card:
   stick**, which stretches a modern pad's diagonals to the corners the way the
   original Xbox pad reached them
 - **Take screenshot**, **Save settings**, **Exit to Windows**
+- The **Gameplay** tab, all saved in the ini and never in the game's saves:
+  - **Every soundtrack** (on by default): when a song ends, the next can come
+    from any soundtrack, BMX 2's own and the imported ones. Off keeps to the
+    one picked in the pause menu.
+  - **Shuffle**: the songs in a random order, each once before any repeats.
+  - **Song titles** (on by default): the song and its artist in the corner
+    for a few seconds when one starts.
+  - **Hide HUD**, or **F7** as you ride: no score, timer or trick names, for
+    clean screenshots. The pause menu still shows.
 
 Settings that only take effect when the game starts offer a restart.
 Everything is saved to `famousbiker2.ini` next to the exe. The frame rate is

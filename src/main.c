@@ -22,6 +22,7 @@
 #include <stdbool.h>
 #include <string.h>
 #include <math.h>
+#include <ctype.h>
 
 /* xboxrecomp runtime headers */
 #include <xbox/xboxrecomp.h>
@@ -479,7 +480,7 @@ static void fb_mods(void)
 #define ST_MAX_SONGS  84 * 6
 #define ST_MAX_TRACKS 16
 
-typedef struct { char path[MAX_PATH]; WCHAR name[32]; uint32_t ms; } FbSong;
+typedef struct { char path[MAX_PATH]; WCHAR name[32]; uint32_t ms; char title[96], artist[96]; } FbSong;
 typedef struct { WCHAR name[32]; int first, count; } FbTrack;
 
 static FbSong  s_st_song[ST_MAX_SONGS];
@@ -536,7 +537,43 @@ static void fb_add_song(const char *path, const char *title, const char *artist)
     s = &s_st_song[s_st_nsongs++];
     snprintf(s->path, sizeof s->path, "%s", path);
     fb_song_name(s->name, title, artist);
+    snprintf(s->title, sizeof s->title, "%s", title);
+    snprintf(s->artist, sizeof s->artist, "%s", artist ? artist : "");
     s->ms = fb_wma_ms(path);
+}
+
+/* The song-title card (music.c): a custom song's name as the game keeps it
+ * back to its whole title and artist, as UTF-8. 0 if it is none of ours.
+ * The game drops what its font lacks ("N.E.R.D." comes back "NERD", and
+ * brackets go), so the names are matched on their letters and digits. */
+static void fb_to_utf8(const char *in, char *out, size_t n)
+{
+    WCHAR w[128];
+    MultiByteToWideChar(CP_ACP, 0, in, -1, w, 128);
+    w[127] = 0;
+    WideCharToMultiByte(CP_UTF8, 0, w, -1, out, (int)n, NULL, NULL);
+}
+
+int fb_song_lookup(const char *name, char *title, size_t tn, char *artist, size_t an)
+{
+    int i, j, k;
+    for (i = 0; i < s_st_nsongs; i++) {
+        const WCHAR *w = s_st_song[i].name;
+        for (j = k = 0;; j++, k++) {
+            while (w[j] && !(w[j] < 0x80 && isalnum(w[j])))
+                j++;
+            while (name[k] && !isalnum((unsigned char)name[k]))
+                k++;
+            if (!w[j] || !name[k] || w[j] != (unsigned char)name[k])
+                break;
+        }
+        if (!w[j] && !name[k]) {
+            fb_to_utf8(s_st_song[i].title, title, tn);
+            fb_to_utf8(s_st_song[i].artist, artist, an);
+            return 1;
+        }
+    }
+    return 0;
 }
 
 static char *fb_trim(char *s)
@@ -1170,6 +1207,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
         {
             /* [game] skip_intros has to be known before the first logo. */
             extern void xbox_FramebufferSettingsLoad(void);
+            extern void fb_gameplay_init(void);     /* gameplay.c: the Gameplay tab */
+            fb_gameplay_init();
             xbox_FramebufferSettingsLoad();
         }
     }
@@ -1304,6 +1343,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     {
         extern void fb_manual_init(void);   /* recomp_manual.c */
         fb_manual_init();
+        extern void fb_music_start(void);   /* music.c: the song-title card */
+        fb_music_start();
     }
 
     /* Step 7: Call the recompiled entry point */

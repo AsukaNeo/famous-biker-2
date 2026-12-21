@@ -528,7 +528,7 @@ static int imported_count(void)
 /* Runs one script command, as the game's own code does (sub_00076D00 with
  * the script root), from a buffer on the guest stack. */
 extern void sub_00076D00(void);
-static void fb_script(const char *fmt, ...)
+void fb_script(const char *fmt, ...)
 {
     uint32_t save = g_esp, buf;
     va_list ap;
@@ -684,4 +684,29 @@ void fb_manual_init(void)
     const char *e = getenv("FB_FENCE_PROBE");
     if (e && *e == '1')
         CreateThread(NULL, 0, fence_probe, NULL, 0, NULL);
+}
+
+/* [gp] The Gameplay tab's per-frame parts. sub_00064D60 is the music's
+ * update, run once a frame on the game's thread in every mode (the main
+ * loop's last call): Hide HUD and the music's every soundtrack and shuffle
+ * (hud.c, music.c) run just before it. */
+#include "hud.h"
+#include "music.h"
+
+/* Riding: no in-game frame up (pause, results, challenge cards; the frame's
+ * handler is [0x298E50], set by sub_00048800) and the ride's clock running
+ * ([0x262C28], 0 while one is up). */
+int fb_riding(void)
+{
+    return MEM32(0x298E50u) == 0 && MEM32(0x262C28u) != 0;
+}
+
+extern void sub_00064D60_gen(void);
+void sub_00064D60(void)
+{
+    uint32_t a = g_eax, c = g_ecx, d = g_edx;
+    fb_hud_frame();
+    fb_music_frame();
+    g_eax = a; g_ecx = c; g_edx = d;
+    sub_00064D60_gen();
 }

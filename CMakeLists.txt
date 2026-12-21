@@ -29,6 +29,9 @@ add_executable(${PROJECT_NAME} WIN32
     src/game_import.c            # first-run setup from a disc image or folder
     src/xiso.c                   # Xbox disc image reader
     src/prof_sampler.c           # sampling profiler, off unless RECOMP_PROF=1
+    src/gameplay.c               # the Gameplay tab in the settings menu
+    src/music.c                  # every soundtrack, shuffle, song titles
+    src/hud.c                    # Hide HUD
     ${RECOMP_GEN_SOURCES}
 )
 target_include_directories(${PROJECT_NAME} PRIVATE

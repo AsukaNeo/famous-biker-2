@@ -3,6 +3,23 @@
 What changed in each download. The [Releases](https://github.com/AsukaNeo/famous-biker-2/releases)
 page has the zips.
 
+## 1.1.0 (2026-12-21)
+
+- **A Gameplay tab** in the settings (F10), saved in the ini and never in
+  the game's saves:
+  - **Every soundtrack**, on by default: when a song ends, the next one can
+    come from any soundtrack, so the imported *Aggressive Inline* and *BMX
+    XXX* songs play in turn with BMX 2's own instead of waiting to be picked
+    in the pause menu.
+  - **Shuffle**: a random order, each song once before any repeats.
+  - **Song titles**, on by default: the song and its artist in the corner
+    for a few seconds when one starts.
+  - **Hide HUD**, or **F7** as you ride: no score, timer or trick names. The
+    pause menu still shows.
+- **More artists for the imported songs**: three *Aggressive Inline* songs
+  that had only a title now have their artist. Run `fb_setup.exe` again to
+  update an import made before.
+
 ## 1.0.0 (2026-12-13)
 
 The first full release.
