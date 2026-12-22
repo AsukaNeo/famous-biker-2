@@ -127,11 +127,11 @@ leaving a game out in the setup removes what it added.
 
 Community HD texture packs made for the PS2 versions in PCSX2 work as they are, with nothing to convert. The game ships `texture_maps.txt`, which says which pack image replaces each of its textures. The imported levels use their own games' packs:
 
-| Pack | PS2 serial | Covers |
-|---|---|---|
-| [*Dave Mirra Freestyle BMX 2*](https://www.mediafire.com/file/14jk0oolynppq79/Dave_Mirra__Freestyle_BMX_2.7z/file) by Bl4ckH4nd | SLUS-20159 | The game's own levels |
-| [*Aggressive Inline*](https://www.mediafire.com/file/5dqv5zhmnyeo3zb/Aggressive_Inline.7z/file) by Bl4ckH4nd | SLUS-20327 | The Aggressive Inline levels |
-| [*BMX XXX*](https://gbatemp.net/threads/bmx-xxx-pcsx2-hd-texture.665814/) by mvp899 (download in the description of the video the thread links) | SLUS-20415 | The BMX XXX levels |
+| Pack | Covers |
+|---|---|
+| [*Dave Mirra Freestyle BMX 2*](https://www.mediafire.com/file/14jk0oolynppq79/Dave_Mirra__Freestyle_BMX_2.7z/file) by Bl4ckH4nd | The game's own levels |
+| [*Aggressive Inline*](https://www.mediafire.com/file/5dqv5zhmnyeo3zb/Aggressive_Inline.7z/file) by Bl4ckH4nd | The Aggressive Inline levels |
+| [*BMX XXX*](https://gbatemp.net/threads/bmx-xxx-pcsx2-hd-texture.665814/) by mvp899 (download in the description of the video the thread links) | The BMX XXX levels |
 
 Unpack each pack into a folder of its own under `texture_packs` next to the exe (the layout inside doesn't matter), then switch it on in the Mods tab. Together the three replace about 2,800 textures; a texture without a clear match keeps its original look. The packs aren't part of this port; thanks to their makers for them. The map was made with [`tools/hdpack_match.py`](tools/hdpack_match.py), which matches pictures by shape, colour and structure and refuses anything unclear.
 
