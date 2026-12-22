@@ -3,12 +3,12 @@
 </p>
 
 <p align="center">
-  <b>A recompilation of <i>Dave Mirra Freestyle BMX 2</i> for the original Xbox, running natively on Windows.</b><br>
+  <b><i>Dave Mirra Freestyle BMX 2</i> for the original Xbox, recompiled to run natively on Windows.</b><br>
   You bring your own copy of the game.
 </p>
 
 <p align="center">
-  <a href="https://github.com/AsukaNeo/famous-biker-2/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/AsukaNeo/famous-biker-2?label=download&color=e8141e"></a>
+  <a href="https://github.com/AsukaNeo/famous-biker-2/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/AsukaNeo/famous-biker-2?label=download&color=e8141e"></a>
   <img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows-blue">
   <img alt="Original: Xbox" src="https://img.shields.io/badge/original-Xbox-107C10">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-lightgrey"></a>
@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AsukaNeo/famous-biker-2/releases"><b>Download</b></a>
+  <a href="https://github.com/AsukaNeo/famous-biker-2/releases/latest"><b>Download</b></a>
   &nbsp;·&nbsp; <a href="#getting-started">Getting started</a>
   &nbsp;·&nbsp; <a href="#settings">Settings</a>
   &nbsp;·&nbsp; <a href="#if-something-goes-wrong">Troubleshooting</a>
@@ -31,7 +31,7 @@
 </p>
 
 > [!NOTE]
-> Version 1.0. The menus, ProQuest, Session and Free Ride play at a steady 60
+> Version 1.1. The menus, ProQuest, Session and Free Ride play at a steady 60
 > fps, and every level is unlocked from the start. Widescreen isn't there yet.
 > If you hit something, please
 > [open an issue](https://github.com/AsukaNeo/famous-biker-2/issues/new/choose).
