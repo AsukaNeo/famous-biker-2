@@ -22,7 +22,7 @@
 <p align="center">
   <a href="https://github.com/AsukaNeo/famous-biker-2/releases/latest"><b>Download</b></a>
   &nbsp;·&nbsp; <a href="#getting-started">Getting started</a>
-  &nbsp;·&nbsp; <a href="#settings">Settings</a>
+  &nbsp;·&nbsp; <a href="#controls-and-settings">Settings</a>
   &nbsp;·&nbsp; <a href="#if-something-goes-wrong">Troubleshooting</a>
   &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
   &nbsp;·&nbsp; <a href="https://github.com/AsukaNeo/famous-biker-2/issues/new/choose">Report a bug</a>
@@ -137,59 +137,11 @@ this to `famousbiker2.ini` next to the exe:
 unlock_all=0
 ```
 
-## Controls
+## Controls and settings
 
-Any Xbox-style controller works and plays as player 1. On the keyboard:
-**Enter** = Start, **Backspace** = Back, **Z X C V** = A B X Y, **Q E** = White
-and Black, **1 3** = the triggers, **WASD** = left stick, **IJKL** = right
-stick, **arrow keys** = d-pad.
+Any Xbox-style controller works, with rumble. The keyboard works too.
 
-| Key | What it does |
-|---|---|
-| F10, or Back+Start | Settings menu |
-| F7 | Hide or show the HUD |
-| Alt+Enter or F11 | Windowed or fullscreen |
-| F12 | Screenshot |
-
-## Settings
-
-Press **F10**, or **Back+Start** on the pad, at any time, or choose Settings on
-the title card:
-
-- **Fullscreen**, **VSync**, **Scale** (fit, integer or stretch) and the
-  **Filter** used to scale the picture to your window
-- **Renderer**: Vulkan (the default) or Direct3D 11 on the GPU, or the
-  console's way on the CPU. If Vulkan won't start, the game uses Direct3D 11
-- **Render resolution**: up to 8x the Xbox's (5120x3840)
-- **Anisotropic filtering** up to 16x, **Sharpening** (AMD FidelityFX CAS),
-  **Anti-aliasing** (FXAA or SMAA), and **FSR 1** as the window filter
-- **HUD and menu upscaling**, which redraws the game's 2D art 2x or 4x larger
-  with Super-xBR, and **Brightness**
-- **Shader**: RetroArch presets over the finished picture (CRT looks, FSR,
-  sharpening), from the `shaders` folder
-- **Frame generation** and an **FPS counter**
-- **Rumble**, an extra **stick dead zone** for worn sticks, and **square
-  stick**, which stretches a modern pad's diagonals to the corners the way the
-  original Xbox pad reached them
-- **Take screenshot**, **Save settings**, **Exit to Windows**
-- The **Gameplay** tab, all saved in the ini and never in the game's saves:
-  - **Every soundtrack** (on by default): when a song ends, the next can come
-    from any soundtrack, BMX 2's own and the imported ones. Off keeps to the
-    one picked in the pause menu.
-  - **Shuffle**: the songs in a random order, each once before any repeats.
-  - **Song titles** (on by default): the song and its artist in the corner
-    for a few seconds when one starts.
-  - **Hide HUD**, or **F7** as you ride: no score, timer or trick names, for
-    clean screenshots. The pause menu still shows.
-
-Settings that only take effect when the game starts offer a restart.
-Everything is saved to `famousbiker2.ini` next to the exe. The frame rate is
-set there too:
-
-```ini
-[display]
-frame_rate=60        ; 60 (the console's), up to 240, or display (your monitor's refresh rate)
-```
+Press **F10** (or **Back+Start** on a pad) at any time for the settings menu. Everything is there, including the controls for your pad or keyboard, and it's saved in `famousbiker2.ini` next to the game. **F11** switches between windowed and fullscreen, and **F12** takes a screenshot. **F7** hides the HUD.
 
 ## If something goes wrong
 
