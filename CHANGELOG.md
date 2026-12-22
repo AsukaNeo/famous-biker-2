@@ -3,6 +3,24 @@
 What changed in each download. The [Releases](https://github.com/AsukaNeo/famous-biker-2/releases)
 page has the zips.
 
+## 1.2.0 (2026-12-22)
+
+- **HD textures.** The community HD texture packs made for the PS2 versions in
+  PCSX2 now work as downloaded. Unpack a pack into its own folder under
+  `texture_packs`, then switch it on in the Mods tab. Nothing needs
+  converting. The *Dave Mirra Freestyle BMX 2* pack covers the game's own
+  levels, and the *Aggressive Inline* and *BMX XXX* packs cover the levels
+  imported from those games. Together they replace about 2,750 textures, and a
+  texture without a clear match keeps its original look. The packs aren't
+  included: the README links each one and credits its maker. The game ships
+  `texture_maps.txt`, which says which pack image replaces each texture.
+- **Logs for bug reports survive a restart.** Each start moves the previous
+  `xbox_kernel.log` into `logs`, keeping the last 20.
+- **The screen stays awake while you play.** Windows no longer blanks the
+  screen or sleeps during pad-only play or long movies.
+- Two toolkit fixes from upstream: files opened for reading are shared with
+  other programs, and the audio thread runs at the highest priority.
+
 ## 1.1.0 (2026-12-21)
 
 - **A Gameplay tab** in the settings (F10), saved in the ini and never in
