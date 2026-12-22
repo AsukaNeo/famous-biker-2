@@ -76,6 +76,9 @@ def allow_list(game_exe, setup_exe):
         "famous_biker_2.exe": game_exe,
         "fb_setup.exe": setup_exe,              # imports levels and music from the player's other games
         "README.txt": None,                     # generated
+        # Which PS2 (PCSX2) HD pack image replaces each texture: hashes and file
+        # names only, no images; the player brings the packs (texture_packs.cpp).
+        "texture_maps.txt": os.path.join(ROOT, "assets", "texture_maps.txt"),
         "licenses/FamousBiker2-LICENSE.txt": os.path.join(ROOT, "LICENSE"),
         "licenses/FamousBiker2-NOTICE.txt": os.path.join(ROOT, "NOTICE"),
         "licenses/xboxrecomp-LICENSE.txt": os.path.join(TOOLKIT, "LICENSE"),

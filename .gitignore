@@ -46,3 +46,5 @@ prof-*.txt
 famousbiker2_stall-*.txt
 # the cover art sources, kept local
 assets/Famous Biker*.png
+# hdpack_match.py thumbnail cache (made from the packs' art)
+tools/_hdcache/

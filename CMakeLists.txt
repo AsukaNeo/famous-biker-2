@@ -112,3 +112,11 @@ target_compile_definitions(fb_setup PRIVATE _CRT_SECURE_NO_WARNINGS)
 if(MSVC)
     target_compile_options(fb_setup PRIVATE /W3)
 endif()
+
+# texture_maps.txt beside the exe: which PS2 (PCSX2) HD pack image replaces
+# each texture, so the player's own packs work as they are (texture_packs.cpp
+# in the toolkit; made by tools/hdpack_match.py). The release zip takes it from
+# assets/ too (tools/make_release.py).
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets/texture_maps.txt" "$<TARGET_FILE_DIR:${PROJECT_NAME}>/texture_maps.txt")

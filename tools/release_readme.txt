@@ -51,6 +51,15 @@ SETTINGS AND SAVES
     screen. F12: screenshot. F7: hide or show the HUD.
   - The Gameplay tab: Every soundtrack, Shuffle, Song titles (the song and
     its artist in the corner when one starts) and Hide HUD.
+  - HD textures: community HD packs made for the PS2 versions in PCSX2 work
+    as they are. Unpack each into its own folder under texture_packs and
+    switch it on in the Mods tab. Dave Mirra Freestyle BMX 2 (SLUS-20159)
+    covers the game's own levels; Aggressive Inline (SLUS-20327) and BMX
+    XXX (SLUS-20415) cover the imported ones. texture_maps.txt says which
+    pack image replaces each texture.
+    The packs are not included. Aggressive Inline and Dave Mirra 2 are by
+    Bl4ckH4nd (on MediaFire), BMX XXX by mvp899 (gbatemp.net, "BMX XXX
+    PCSX2 HD texture"); the README on GitHub links each one.
   - The game draws on your graphics card with Vulkan, and Direct3D 11 if
     Vulkan won't start. If the picture is wrong on your graphics card, choose
     Renderer: GPU (Direct3D 11), or Software, on the Graphics tab.
