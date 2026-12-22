@@ -26,7 +26,7 @@
   &nbsp;·&nbsp; <a href="#if-something-goes-wrong">Troubleshooting</a>
   &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
   &nbsp;·&nbsp; <a href="https://github.com/AsukaNeo/famous-biker-2/issues/new/choose">Report a bug</a>
-  &nbsp;·&nbsp; <a href="#more-ports">More ports</a>
+  &nbsp;·&nbsp; <a href="#more-from-me">More from me</a>
   &nbsp;·&nbsp; <a href="https://ko-fi.com/asukaneo">Support on Ko-fi</a>
 </p>
 
@@ -46,27 +46,24 @@ and frame rates on top. Nothing from the game is included here.
 
 ## What you get
 
-| | Xbox | Famous Biker 2 |
-|---|---|---|
-| Resolution | 640x480 | Up to 5120x3840 |
-| Frame rate | 60 | 60, 120 or your display's refresh rate, plus optional frame generation |
-| Image options | None | Anisotropic filtering, sharpening, FXAA or SMAA, FSR 1, HUD upscaling, brightness and RetroArch shaders |
-| Display | Your TV | Windowed or fullscreen |
-| Controls | Xbox pad | Any Xbox-style controller with rumble, or the keyboard |
-| Unlocks | Earned in ProQuest | Every level, bike and rider from the start (optional) |
-| Saves | The console's hard drive | A `saves` folder next to the exe |
+The intros, menus, ProQuest, Session and Free Ride play at 60 fps, with audio
+and saves.
 
-## Status
+### Enhancements
 
-- ✅ Intros, menus, ProQuest, Session and Free Ride, audio, saving and loading
-- ✅ GPU renderer, Vulkan or Direct3D 11, up to 8x the Xbox's resolution
-- ✅ 60 fps in all ten levels, with short dips into the 50s in the busiest spots
-- ✅ A title card with settings, and an F10 settings menu over the game
-- 🚧 Widescreen: 4:3 only for now
-- 🚧 Two-player modes: untested
+- Up to 5120x3840 instead of 640x480
+- 60, 120 or your display's refresh rate, plus optional frame generation
+- Anisotropic filtering, sharpening, FXAA or SMAA, FSR 1, HUD upscaling, brightness and RetroArch shaders
+- Windowed or fullscreen
+- Every level, bike and rider from the start (optional)
+- Saves in a `saves` folder next to the exe
 
-It has only been tested on an NVIDIA GeForce RTX 5080. Reports from other
-graphics cards are very welcome.
+### In progress and known issues
+
+- Widescreen: 4:3 only for now
+- Short dips into the 50s in the busiest spots
+- Two-player modes are untested
+- It has only been tested on an NVIDIA GeForce RTX 5080. Reports from other graphics cards are very welcome.
 
 ## Getting started
 
@@ -200,24 +197,11 @@ profile (`prof_report.py`, `prof_slot.py`). Release zips come from
 `tools/make_release.py`, which builds with `FB_RELEASE=ON` and checks that no
 piece of the game's program is inside the exe.
 
-## More ports
+## More from me
 
-The other Xbox games I've recompiled to run natively on Windows. Each one
-needs your own copy of the game.
-
-| Port | Plays |
-|---|---|
-| [Exonerated](https://github.com/AsukaNeo/Exonerated) | *Deathrow* |
-| [Aggro Royale](https://github.com/AsukaNeo/aggro-royale) | *Aggressive Inline* |
-| [BMX After Dark](https://github.com/AsukaNeo/bmx-after-dark) | *BMX XXX* |
-| [AgesGT Offline](https://github.com/AsukaNeo/agesgt-offline) | *Sega GT Online* |
-| [Titanium Legion](https://github.com/AsukaNeo/titanium-legion) | *Steel Battalion* (alpha in progress: the first mission plays) |
-| [IronWing](https://github.com/AsukaNeo/ironwing) | *GunValkyrie* (beta) |
-| [Swords to a Gunfight 2](https://github.com/AsukaNeo/swordstoagunfight2) | *Unreal Championship 2* (beta) |
-
-All of them, new ones included, are listed at
-[github.com/AsukaNeo](https://github.com/AsukaNeo). In the game,
-**Settings > About** has the same links.
+All of my other ports are listed on my [GitHub page](https://github.com/AsukaNeo).
+If you'd like to support them, you can buy me a coffee on
+[Ko-fi](https://ko-fi.com/asukaneo).
 
 ## Credits
 
@@ -233,11 +217,6 @@ All of them, new ones included, are listed at
   **[Exonerated](https://github.com/AsukaNeo/Exonerated)**
 
 Licences and details for all of these are in [NOTICE](NOTICE).
-
-## Support
-
-If you'd like to support this and the other ports, you can buy me a coffee on
-[Ko-fi](https://ko-fi.com/asukaneo).
 
 ## AI assistance
 
