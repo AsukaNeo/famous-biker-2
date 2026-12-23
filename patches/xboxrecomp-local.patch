@@ -6236,10 +6236,10 @@ index 0000000..69f2a53
 +#endif
 diff --git a/src/kernel/nv2a_gpu_d3d11.cpp b/src/kernel/nv2a_gpu_d3d11.cpp
 new file mode 100644
-index 0000000..c2a8ecf
+index 0000000..9113b61
 --- /dev/null
 +++ b/src/kernel/nv2a_gpu_d3d11.cpp
-@@ -0,0 +1,4733 @@
+@@ -0,0 +1,4736 @@
 +#include "nv2a_gpu.h"
 +#include <d3d11.h>
 +#include <d3d11_1.h>
@@ -9891,7 +9891,10 @@ index 0000000..c2a8ecf
 +    entry.mip_levels = levels; entry.bytes = resource_bytes;
 +    entry.ui_factor = ui;
 +    entry.mip_cut = mip_cut;
-+    if (ui) entry.ui_key = ui_enqueue(pixels[0].data(), binding.width, binding.height, ui);
++    /* [hud2] A texture pack's image is the picture: not replaced by an upscale
++     * of the title's own once that is ready (ui_factor stays, for the cache). */
++    if (ui && !texpack_hit) entry.ui_key = ui_enqueue(pixels[0].data(), binding.width, binding.height, ui);
++    if (ui && texpack_hit) entry.ui_ready = true;
 +    entry.validated_serial = s_texture_validate_serial;
 +    if (texpack_hit) {
 +        D3D11_TEXTURE2D_DESC replacement = {};
