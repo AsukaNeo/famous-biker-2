@@ -6236,10 +6236,10 @@ index 0000000..69f2a53
 +#endif
 diff --git a/src/kernel/nv2a_gpu_d3d11.cpp b/src/kernel/nv2a_gpu_d3d11.cpp
 new file mode 100644
-index 0000000..5431095
+index 0000000..c2a8ecf
 --- /dev/null
 +++ b/src/kernel/nv2a_gpu_d3d11.cpp
-@@ -0,0 +1,4666 @@
+@@ -0,0 +1,4733 @@
 +#include "nv2a_gpu.h"
 +#include <d3d11.h>
 +#include <d3d11_1.h>
@@ -9252,6 +9252,68 @@ index 0000000..5431095
 +    return target.width >= s_frame_width && target.height * 8u >= s_frame_height * 7u ? (uint32_t)factor : 0;
 +}
 +
++/* [hud1] Titles that draw their HUD with the depth test on (the Z-Axis
++ * games) never pass the rule above. For them the port ships
++ * hud_textures.txt beside the exe: texture keys as texture dumping names
++ * them (<hash>_<w>x<h>_<format>, the .png left off), one a line, # for
++ * comments. A listed texture is scaled wherever it is drawn. A texture's
++ * verdict is kept by address and checked against a few of its bytes, so
++ * only a new or changed texture is hashed in full. */
++static std::unordered_set<std::string> s_hud_keys;
++static bool s_hud_loaded;
++
++static bool hud_list_any()
++{
++    if (!s_hud_loaded) {
++        s_hud_loaded = true;
++        char path[MAX_PATH];
++        DWORD length = GetModuleFileNameA(nullptr, path, MAX_PATH);
++        while (length && path[length - 1] != '\\' && path[length - 1] != '/') length--;
++        path[length] = 0;
++        std::string file = std::string(path) + "hud_textures.txt";
++        if (FILE *f = std::fopen(file.c_str(), "r")) {
++            char line[256];
++            while (std::fgets(line, sizeof line, f)) {
++                std::string k(line);
++                size_t cut = k.find_first_of("# \t\r\n");
++                if (cut != std::string::npos) k.resize(cut);
++                if (k.size() > 4 && k.compare(k.size() - 4, 4, ".png") == 0) k.resize(k.size() - 4);
++                if (k.size() >= 20) s_hud_keys.insert(k);
++            }
++            std::fclose(f);
++            std::fprintf(stderr, "[GPU-UI] hud_textures.txt: %zu textures to upscale wherever they are drawn\n",
++                         s_hud_keys.size());
++        }
++    }
++    return !s_hud_keys.empty();
++}
++
++struct HudSeen { uint64_t print; bool hud; };
++static std::unordered_map<uint64_t, HudSeen> s_hud_seen;
++
++static bool hud_listed(const Nv2aGpuTexture &binding)
++{
++    const uint8_t *p = binding.source;
++    uint64_t n = binding.source_bytes, print = 1469598103934665603ull ^ n;
++    const uint64_t at[3] = {0, n / 2, n > 64 ? n - 64 : 0};
++    for (uint64_t start : at)
++        for (uint64_t i = start; i < start + 64 && i < n; i++) print = (print ^ p[i]) * 1099511628211ull;
++    uint64_t where = (uint64_t)(uintptr_t)p ^ ((uint64_t)binding.width << 40) ^ ((uint64_t)binding.height << 52)
++                   ^ ((uint64_t)binding.format << 32);
++    auto found = s_hud_seen.find(where);
++    if (found != s_hud_seen.end() && found->second.print == print) return found->second.hud;
++    char key[48];
++    texpack::key(p, n, binding.width, binding.height, binding.format, key);
++    bool hud = s_hud_keys.count(key) != 0;
++    if (s_hud_seen.size() > 8192) s_hud_seen.clear();
++    s_hud_seen[where] = HudSeen{print, hud};
++    if (hud) {
++        static unsigned shown;
++        if (shown++ < 32) std::fprintf(stderr, "[GPU-UI] %s is on the HUD list\n", key);
++    }
++    return hud;
++}
++
 +struct UiScaleJob {
 +    uint64_t key;
 +    uint32_t width, height, factor;
@@ -9402,6 +9464,11 @@ index 0000000..5431095
 +    if (levels > maximum_levels || (levels > 1 && (!binding.decode_level || binding.linear))) return nullptr;
 +    uint32_t ui = ui_factor && levels == 1 && !binding.cube && !binding.depth && !binding.linear &&
 +                  (uint64_t)binding.width * binding.height <= NV2A_TEXSCALE_MAX_TEXELS ? ui_factor : 0;
++    if (!ui && levels == 1 && !binding.cube && !binding.depth && !binding.linear && binding.source &&
++        (uint64_t)binding.width * binding.height <= NV2A_TEXSCALE_MAX_TEXELS && hud_list_any()) {   /* [hud1] */
++        int factor = xbox_FramebufferWindowUiScale();
++        if ((factor == 2 || factor == 4) && hud_listed(binding)) ui = (uint32_t)factor;
++    }
 +    uint32_t mip_cut = cut && levels > 1 && !binding.cube && !binding.depth && alpha_mips_enabled() ? cut : 0;
 +    if (binding.cube && (binding.width != binding.height || !binding.face_stride ||
 +        (uint64_t)binding.face_stride * 6 > binding.source_bytes)) return nullptr;
