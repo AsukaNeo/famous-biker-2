@@ -76,11 +76,8 @@ def allow_list(game_exe, setup_exe):
         "famous_biker_2.exe": game_exe,
         "fb_setup.exe": setup_exe,              # imports levels and music from the player's other games
         "README.txt": None,                     # generated
-        # The Vulkan pipelines play needs, built in the background from the start so
-        # a first start hitches less: pipeline descriptions and our own generated
-        # SPIR-V, no game data (toolkit [pl2]). From a dev build's
-        # shadercache\vulkan.pipelist; copy a longer play's over it to grow it.
-        "vulkan.pipelist": os.path.join(ROOT, "assets", "vulkan.pipelist"),
+        # No vulkan.pipelist: its vertex shaders are translated from the game's own
+        # vertex programs. Each player's PC builds its own in shadercache.
         # Which PS2 (PCSX2) HD pack image replaces each texture: hashes and file
         # names only, no images; the player brings the packs (texture_packs.cpp).
         "texture_maps.txt": os.path.join(ROOT, "assets", "texture_maps.txt"),
@@ -102,7 +99,7 @@ def allow_list(game_exe, setup_exe):
 
 
 FORBIDDEN_EXT = (".xbe", ".iso", ".xiso", ".wma", ".xmv", ".bik", ".wav", ".bmp",
-                 ".png", ".log", ".c", ".h", ".pdb", ".json", ".zal", ".geo", ".txr")
+                 ".png", ".log", ".c", ".h", ".pdb", ".json", ".zal", ".geo", ".txr", ".pipelist")
 
 
 def run(cmd):
