@@ -3,6 +3,26 @@
 What changed in each download. The [Releases](https://github.com/AsukaNeo/famous-biker-2/releases)
 page has the zips.
 
+## 1.2.1 (2026-12-25)
+
+- **Update button.** The title card shows when a newer release is out and can
+  download and install it for you, keeping your settings. Settings > System >
+  Updates: Notify (the default), Auto or Off. This version is the last one you
+  need to fetch by hand.
+- **Sharper HUD and menus** when the HUD upscaling setting is on: it now
+  covers the HUD, menu and font textures in play, not only some of them.
+- **Fewer hitches on Vulkan.** New effects are prepared on other CPU cores,
+  and the ones you've met are remembered on your PC and prepared at the next
+  start.
+- **3D sound is placed correctly.** Sounds around you now use the right filter
+  for each ear and the right speakers, and the game's own low-pass and
+  equalizer settings are applied.
+- **Fixed a possible sound freeze** when a sound stopped at just the wrong
+  moment, and made 3D sound take less CPU time.
+- **Steadier long sessions.** The game's memory could run out of bookkeeping
+  after tens of thousands of small allocations.
+- Several smaller kernel and audio fixes from upstream toolkit work.
+
 ## 1.2.0 (2026-12-22)
 
 - **HD textures.** The community HD texture packs made for the PS2 versions in
