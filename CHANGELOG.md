@@ -3,6 +3,16 @@
 What changed in each download. The [Releases](https://github.com/AsukaNeo/famous-biker-2/releases)
 page has the zips.
 
+## Unreleased
+
+- **Smoother motion.** Each frame now goes on screen at an even beat. Before,
+  it was shown as soon as it was drawn, so busy scenes looked uneven even at
+  a steady 60 fps.
+- **Less CPU use.** The game restarts itself when it starts up, and the copy
+  left waiting used a whole CPU core all the time you played.
+- **Sound** meant for the centre speaker plays in both ears.
+- **New logo, title card and icon.**
+
 ## 1.2.1 (2026-12-25)
 
 - **Update button.** The title card shows when a newer release is out and can

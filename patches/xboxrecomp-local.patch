@@ -13028,7 +13028,7 @@ index 0000000..c3a3285
 +#endif
 \ No newline at end of file
 diff --git a/src/kernel/nv2a_pb_exec.c b/src/kernel/nv2a_pb_exec.c
-index fa82d87..b53c94a 100644
+index fa82d87..a767860 100644
 --- a/src/kernel/nv2a_pb_exec.c
 +++ b/src/kernel/nv2a_pb_exec.c
 @@ -32,12 +32,6 @@
@@ -15661,7 +15661,7 @@ index fa82d87..b53c94a 100644
      xf_set_viewport();
      {
          const VertexAttr *tc = texcoord_attr();
-@@ -3715,45 +3692,1803 @@ static void raster_batch_program(void)
+@@ -3715,45 +3692,1815 @@ static void raster_batch_program(void)
      }
      if (s_gpu.texs[0].valid)
          note_texture_use();
@@ -17076,6 +17076,18 @@ index fa82d87..b53c94a 100644
 +        target = last + interval;
 +        if (target <= vbl)                   /* late */
 +            target = (s_swap_late_now && s_swap_interval) ? vbl : vbl + 1;
++        if (ahead) {
++            /* [fh1] The frame is published as soon as it is drawn, which is
++             * a different moment every frame; the window shows it on the
++             * vblank it was drawn for. RECOMP_FLIP_HOLD=0: shown at once. */
++            extern void xbox_FramebufferWindowShowAt(long long qpc);
++            static int hold = -1;
++            if (hold < 0) {
++                const char *v = getenv("RECOMP_FLIP_HOLD");
++                hold = !(v && *v == '0');
++            }
++            xbox_FramebufferWindowShowAt(hold ? t0.QuadPart + target * period : 0);
++        }
 +        while (!ahead && now.QuadPart < t0.QuadPart + target * period) {
 +            LONGLONG ms = (t0.QuadPart + target * period - now.QuadPart) * 1000 / freq.QuadPart;
 +            if (ms > 1)
@@ -17498,7 +17510,7 @@ index fa82d87..b53c94a 100644
  
  static void raster_batch(void)
  {
-@@ -3761,14 +5496,118 @@ static void raster_batch(void)
+@@ -3761,14 +5508,118 @@ static void raster_batch(void)
      uint32_t before = s_gpu.tris_drawn;
      int textured = 0;
  
@@ -17622,7 +17634,7 @@ index fa82d87..b53c94a 100644
          return;
      }
  
-@@ -3787,6 +5626,7 @@ static void raster_batch(void)
+@@ -3787,6 +5638,7 @@ static void raster_batch(void)
          }
      }
  
@@ -17630,7 +17642,7 @@ index fa82d87..b53c94a 100644
      switch (s_gpu.prim) {
      case NV_PRIM_TRIANGLES:
          for (i = 0; i + 2 < s_gpu.idx_count; i += 3)
-@@ -3794,14 +5634,9 @@ static void raster_batch(void)
+@@ -3794,14 +5646,9 @@ static void raster_batch(void)
                             vertex_color(s_gpu.idx[i]));
          break;
      case NV_PRIM_TRIANGLE_STRIP:
@@ -17648,7 +17660,7 @@ index fa82d87..b53c94a 100644
          break;
      case NV_PRIM_TRIANGLE_FAN:
      case NV_PRIM_POLYGON:
-@@ -3831,8 +5666,24 @@ static void raster_batch(void)
+@@ -3831,8 +5678,24 @@ static void raster_batch(void)
                             vertex_color(s_gpu.idx[i]));
          }
          break;
@@ -17674,7 +17686,7 @@ index fa82d87..b53c94a 100644
      }
      if (backend_draws())
          backend_flush(textured);
-@@ -3880,32 +5731,36 @@ static void frame_trace_flip(void)
+@@ -3880,32 +5743,36 @@ static void frame_trace_flip(void)
              s_ftrace = 0;
          return;
      }
@@ -17722,7 +17734,7 @@ index fa82d87..b53c94a 100644
  static void draw_primitive(void)
  {
      float v[4];
-@@ -3914,7 +5769,11 @@ static void draw_primitive(void)
+@@ -3914,7 +5781,11 @@ static void draw_primitive(void)
      if (!s_gpu.prim || !s_gpu.idx_count)
          return;
      s_gpu.draws++;
@@ -17735,7 +17747,7 @@ index fa82d87..b53c94a 100644
          fprintf(stderr, "  [GPU] draw #%u\n", s_gpu.draws);
      s_gpu.verts += s_gpu.idx_count;
  
-@@ -3952,6 +5811,26 @@ static void draw_primitive(void)
+@@ -3952,6 +5823,26 @@ static void draw_primitive(void)
                      s_gpu.depth_test, s_gpu.depth_func, s_gpu.depth_mask,
                      s_gpu.tris_drawn - t0,
                      (unsigned long long)(s_gpu.pixels - p0));
@@ -17762,7 +17774,7 @@ index fa82d87..b53c94a 100644
              if ((s_gpu.xf_mode & 3) == 2 && s_xf)
                  fprintf(stderr, "[FTRACE]     v0 %g %g %g %g  v1 %g %g  v2 %g %g%c",
                          s_xf[0].pos[0], s_xf[0].pos[1], s_xf[0].pos[2],
-@@ -3986,7 +5865,7 @@ static void draw_primitive(void)
+@@ -3986,7 +5877,7 @@ static void draw_primitive(void)
          }
      }
  
@@ -17771,7 +17783,7 @@ index fa82d87..b53c94a 100644
          static int shown;
          if (shown++ < 6) {
              fprintf(stderr, "  [GPU] prim %u, %u indices, pos attr:"
-@@ -4296,6 +6175,65 @@ static int imm_vertex_method(uint32_t method, uint32_t param)
+@@ -4296,6 +6187,65 @@ static int imm_vertex_method(uint32_t method, uint32_t param)
      }
      return 0;
  }
@@ -17837,7 +17849,7 @@ index fa82d87..b53c94a 100644
  /* The texture stage registers, all four stages. Stage i's registers are
   * 0x1B00 + 0x40*i onwards; only stage 0 used to be decoded, which was
   * enough for menus drawn one texture at a time and not for a 3D frame that
-@@ -4315,7 +6253,6 @@ static void tex_stage_method(uint32_t method, uint32_t param)
+@@ -4315,7 +6265,6 @@ static void tex_stage_method(uint32_t method, uint32_t param)
      case NV097_SET_TEXTURE_FORMAT:
          t->color = (param >> 8) & 0xFF;
          t->cube = (param >> 2) & 1;
@@ -17845,7 +17857,7 @@ index fa82d87..b53c94a 100644
          t->levels = (param >> 16) & 0xF;
          /* A swizzled texture carries its own dimensions here, as log2 in
           * BASE_SIZE_U/V. It has to: IMAGE_RECT describes a linear image, and
-@@ -4324,14 +6261,16 @@ static void tex_stage_method(uint32_t method, uint32_t param)
+@@ -4324,14 +6273,16 @@ static void tex_stage_method(uint32_t method, uint32_t param)
              t->width  = 1u << ((param >> 20) & 0xF);
              t->height = 1u << ((param >> 24) & 0xF);
          }
@@ -17864,7 +17876,7 @@ index fa82d87..b53c94a 100644
          t->addr_u =  param        & 0xF;
          t->addr_v = (param >>  8) & 0xF;
          break;
-@@ -4345,176 +6284,20 @@ static void tex_stage_method(uint32_t method, uint32_t param)
+@@ -4345,176 +6296,20 @@ static void tex_stage_method(uint32_t method, uint32_t param)
      case 0x1B14:                                  /* SET_TEXTURE_FILTER */
          t->filter = param;
          break;
@@ -18045,7 +18057,7 @@ index fa82d87..b53c94a 100644
      /* BACK_END_WRITE_SEMAPHORE_RELEASE. The title's pointer already names the
       * semaphore word; SET_SEMAPHORE_OFFSET is not added (in X-Men Legends it
       * held 0xFF000000 at times, which put the write outside guest memory). */
-@@ -4523,8 +6306,8 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4523,8 +6318,8 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
          *(volatile uint32_t *)(mem + s_sem_va) = param;
          return;
      }
@@ -18056,7 +18068,7 @@ index fa82d87..b53c94a 100644
          s_gpu.aa_sx = s_gpu.aa_sy = 1.0f;
          /* Stencil state as the hardware resets it: GL_ALWAYS, masks 0xFF,
           * GL_KEEP, until the title says otherwise. */
-@@ -4544,8 +6327,12 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4544,8 +6339,12 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
          s_reg[(method & 0x1FFCu) / 4] = param;
      /* Bring-up: the first parameters each surface method carries. A wrong
       * pitch or clip is indistinguishable from a method never arriving unless
@@ -18071,7 +18083,7 @@ index fa82d87..b53c94a 100644
          static int shown[8];
          int slot = -1;
          switch (method) {
-@@ -4563,6 +6350,15 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4563,6 +6362,15 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
                      subch, method, param);
      }
  
@@ -18087,7 +18099,7 @@ index fa82d87..b53c94a 100644
      if (s_ftrace == 2) {
          /* RECOMP_FRAME_TRACE_METHODS: every method of the traced frame,
           * less the bulk (vertex data, program and constant uploads). */
-@@ -4619,6 +6415,17 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4619,6 +6427,17 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
          *r = param;
          return;
      }
@@ -18105,7 +18117,7 @@ index fa82d87..b53c94a 100644
      if (subch != 0) {                      /* 3D class lives on subchannel 0 */
          note_unhandled(method, param);
          return;
-@@ -4635,14 +6442,27 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4635,14 +6454,27 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
      case NV097_SET_SURFACE_FORMAT:
          s_gpu.format = param;
          surface_apply_clip();
@@ -18141,7 +18153,7 @@ index fa82d87..b53c94a 100644
          break;
      case NV097_SET_SURFACE_PITCH:
          s_gpu.pitch = param & 0xFFFF;      /* colour pitch; zeta is the top half */
-@@ -4654,6 +6474,7 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4654,6 +6486,7 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
          break;
      case NV097_SET_COLOR_CLEAR_VALUE:
          s_gpu.clear_color = param;
@@ -18149,7 +18161,7 @@ index fa82d87..b53c94a 100644
          break;
      case NV097_SET_BLEND_ENABLE:
          s_gpu.blend_enable = param;
-@@ -4688,6 +6509,7 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4688,6 +6521,7 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
      case 0x09C4: memcpy(&s_gpu.fog_param[1], &param, 4); break;
      case 0x17C8:                                  /* CLEAR_REPORT_VALUE */
          s_gpu.zpass_count = 0;
@@ -18157,7 +18169,7 @@ index fa82d87..b53c94a 100644
          break;
      case 0x17CC:                                  /* SET_ZPASS_PIXEL_COUNT_ENABLE */
          s_gpu.zpass_enable = param;
-@@ -4703,9 +6525,38 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4703,9 +6537,38 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
          uint8_t *mem = (uint8_t *)xbox_GetMemoryOffset();
          uint32_t at = dma_resolve(param & 0x00FFFFFFu);
          uint64_t stamp = (uint64_t)s_gpu.reports++ * 1000u;
@@ -18199,7 +18211,7 @@ index fa82d87..b53c94a 100644
          break;
      }
      case NV097_SET_BLEND_COLOR:
-@@ -4722,7 +6573,36 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4722,7 +6585,36 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
              fprintf(stderr, "[FTRACE] clear %X surf %08X %ux%u colour %08X%c",
                      param, s_gpu.color_offset, s_gpu.clip_w, s_gpu.clip_h,
                      s_gpu.clear_color, 10);
@@ -18236,7 +18248,7 @@ index fa82d87..b53c94a 100644
          if (param & 0x01)                         /* Z */
              zbuf_clear();
          break;
-@@ -4737,6 +6617,7 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4737,6 +6629,7 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
              /* Three ways a batch can have arrived, and only one is in use at
               * a time: vertices completed by SET_VERTEX4F, a payload written
               * with INLINE_ARRAY, or indices into the title's own arrays. */
@@ -18244,7 +18256,7 @@ index fa82d87..b53c94a 100644
              if (s_gpu.imm_count)
                  draw_immediate();
              else if (s_gpu.inline_count)
-@@ -4778,6 +6659,11 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4778,6 +6671,11 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
  
      case NV097_ARRAY_ELEMENT16:
          /* Two 16-bit indices per parameter word. */
@@ -18256,7 +18268,7 @@ index fa82d87..b53c94a 100644
          if (s_gpu.prim && s_gpu.idx_count + 2 <= NV_MAX_INDICES) {
              s_gpu.idx[s_gpu.idx_count++] = (uint16_t)(param & 0xFFFF);
              s_gpu.idx[s_gpu.idx_count++] = (uint16_t)(param >> 16);
-@@ -4788,25 +6674,6 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4788,25 +6686,6 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
          if (s_gpu.prim && s_gpu.idx_count < NV_MAX_INDICES)
              s_gpu.idx[s_gpu.idx_count++] = param;
          break;
@@ -18282,7 +18294,7 @@ index fa82d87..b53c94a 100644
  
      case NV097_SET_FLIP_READ:
          if (s_ftrace == 2)
-@@ -4821,6 +6688,9 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4821,6 +6700,9 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
          return;
  
      case NV097_SET_FLIP_MODULO:
@@ -18292,7 +18304,7 @@ index fa82d87..b53c94a 100644
          s_gpu.flip_modulo = param;
          return;
  
-@@ -4829,31 +6699,43 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4829,31 +6711,43 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
                           ? (s_gpu.flip_write + 1) % s_gpu.flip_modulo
                           : s_gpu.flip_write + 1;
          s_gpu.flips++;
@@ -18352,7 +18364,7 @@ index fa82d87..b53c94a 100644
          /* Hand the window a copy of the frame just finished.
           *
           * The buffer the title has finished is the one the last batch drew
-@@ -4875,6 +6757,8 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4875,6 +6769,8 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
              uint32_t pitch = s_gpu.drawn_offset ? s_gpu.drawn_pitch
                                                  : s_gpu.pitch;
              if (done) {
@@ -18361,7 +18373,7 @@ index fa82d87..b53c94a 100644
                  xbox_FramebufferWindowSet(dma_resolve(done), pitch);
                  xbox_FramebufferWindowSetAA(s_gpu.aa_sy > 1.5f ? 2 : 1);
                  xbox_FramebufferWindowPresent(dma_resolve(done), pitch);
-@@ -4904,8 +6788,11 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4904,8 +6800,11 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
          s_gpu.drawn_stale = 1;
          if (s_backend && s_backend->flip)
              s_backend->flip();
@@ -18374,7 +18386,7 @@ index fa82d87..b53c94a 100644
              static unsigned n;
              if (n++ < 8) {
                  fprintf(stderr, "  [GPU] flip %u: read=%u write=%u\n",
-@@ -4913,21 +6800,8 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4913,21 +6812,8 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
                  fflush(stderr);
              }
          }
@@ -18397,7 +18409,7 @@ index fa82d87..b53c94a 100644
  
      /* Vertex programs and their constants: forwarded as they arrive. */
      case 0x1E94:                                  /* TRANSFORM_EXECUTION_MODE */
-@@ -4961,15 +6835,10 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -4961,15 +6847,10 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
      case 0x0354: s_gpu.depth_func = param; break; /* DEPTH_FUNC */
      case 0x035C: s_gpu.depth_mask = param; break; /* DEPTH_MASK */
      case 0x0214: s_gpu.zeta_offset = param; break;/* SURFACE_ZETA_OFFSET */
@@ -18415,7 +18427,7 @@ index fa82d87..b53c94a 100644
  
      default:
          if (method >= 0x0260 && method < 0x0280) {         /* ALPHA_ICW(i) */
-@@ -5001,25 +6870,60 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
+@@ -5001,25 +6882,60 @@ void nv2a_pb_exec_method(uint32_t subch, uint32_t method, uint32_t param)
           * them -- so they are constants that happen to arrive by method.
           * Dropped, every vertex program put its whole batch at the origin:
           * no 3D anywhere, and a black car on the garage screen. */
@@ -18489,7 +18501,7 @@ index fa82d87..b53c94a 100644
              break;
          }
          if (method >= 0x0B00 && method < 0x0B80) {    /* TRANSFORM_PROGRAM(i) */
-@@ -5236,7 +7140,7 @@ void nv2a_pb_exec_report(void)
+@@ -5236,7 +7152,7 @@ void nv2a_pb_exec_report(void)
          last_flips = s_gpu.flips;
          last_ms = now;
      }
@@ -18498,7 +18510,7 @@ index fa82d87..b53c94a 100644
      fprintf(stderr, "[GPU] surface 0x%08X pitch %u clip %ux%u+%u+%u"
                      " clears %u | %u unhandled methods (%d distinct)\n",
              s_gpu.color_offset, s_gpu.pitch, s_gpu.clip_w, s_gpu.clip_h,
-@@ -5352,3 +7256,42 @@ void nv2a_pb_exec_report(void)
+@@ -5352,3 +7268,42 @@ void nv2a_pb_exec_report(void)
          s_unhandled_slot[(s_unhandled[i].method & 0x1FFC) / 4] = (uint16_t)(i + 1);
      fflush(stderr);
  }
@@ -27348,7 +27360,7 @@ index 0000000..ed7195a
 +#endif
 +#endif
 diff --git a/src/video/fb_present.c b/src/video/fb_present.c
-index cee70c0..2eb2e35 100644
+index cee70c0..6d55dbb 100644
 --- a/src/video/fb_present.c
 +++ b/src/video/fb_present.c
 @@ -7,28 +7,97 @@
@@ -27502,7 +27514,7 @@ index cee70c0..2eb2e35 100644
  static uint32_t      s_fb_va, s_fb_pitch, s_fb_width = 640, s_fb_height = 480;
  static uint32_t     *s_rgb;           /* converted 32-bit copy for GDI */
  
-@@ -65,68 +153,127 @@ static uint32_t     *s_present[2];
+@@ -65,68 +153,140 @@ static uint32_t     *s_present[2];
  static LONG          s_present_idx = -1;   /* -1 until the first flip */
  static SRWLOCK       s_present_lock = SRWLOCK_INIT;
  
@@ -27640,6 +27652,18 @@ index cee70c0..2eb2e35 100644
 +        out[i] = InterlockedExchange(&s_pub_gaps[i], 0);
 +}
 +
++/* [fh1] When the next published frame is due on screen (a performance
++ * counter value), 0 to show it as soon as it comes. Set by the executor just
++ * before it publishes, for a title whose drawing runs a flip ahead of the
++ * vblank schedule (RECOMP_GPU_FLIP_AHEAD). */
++static volatile LONG64 s_show_next, s_show_at;
++static int s_show_kept;               /* window thread: present the copy it holds */
++
++void xbox_FramebufferWindowShowAt(long long qpc)
++{
++    InterlockedExchange64(&s_show_next, qpc);
++}
++
 +void xbox_FramebufferWindowGpuFrameReady(void)
 +{
 +    LARGE_INTEGER now, f;
@@ -27655,6 +27679,7 @@ index cee70c0..2eb2e35 100644
 -                       s_fb_width, s_fb_height, s_pvideo_bank);
 +    s_pub_last = now.QuadPart;
 +    InterlockedExchange64(&s_gpu_qpc, now.QuadPart);
++    InterlockedExchange64(&s_show_at, s_show_next);        /* [fh1] */
 +    InterlockedExchange(&s_gpu_last_ms, (LONG)GetTickCount());
 +    InterlockedExchange(&s_gpu_mark, 1);
 +    InterlockedIncrement(&s_gpu_frames);
@@ -27691,7 +27716,7 @@ index cee70c0..2eb2e35 100644
  }
  
  void xbox_FramebufferWindowSet(uint32_t fb_va, uint32_t pitch)
-@@ -161,6 +308,8 @@ void xbox_FramebufferWindowPresent(uint32_t fb_va, uint32_t pitch)
+@@ -161,6 +321,8 @@ void xbox_FramebufferWindowPresent(uint32_t fb_va, uint32_t pitch)
  
      if (!s_fb_running || !fb_va || !pitch)
          return;
@@ -27700,7 +27725,7 @@ index cee70c0..2eb2e35 100644
      if (getenv("RECOMP_FB_VA"))
          return;                       /* pinned: leave the old path alone */
      AcquireSRWLockExclusive(&s_present_lock);
-@@ -201,16 +350,22 @@ void xbox_FramebufferWindowPresent(uint32_t fb_va, uint32_t pitch)
+@@ -201,16 +363,22 @@ void xbox_FramebufferWindowPresent(uint32_t fb_va, uint32_t pitch)
              memset(dst, 0, (size_t)s_fb_width * 4);
          }
      }
@@ -27725,7 +27750,7 @@ index cee70c0..2eb2e35 100644
          memcpy(dst, s_present[s_present_idx],
                 (size_t)s_fb_width * s_fb_height * 4);
          copied = 1;
-@@ -241,353 +396,5322 @@ void xbox_FramebufferWindowFrameStats(uint32_t draws)
+@@ -241,353 +409,5363 @@ void xbox_FramebufferWindowFrameStats(uint32_t draws)
      InterlockedExchange(&s_frame_draws, (LONG)draws);
  }
  
@@ -28326,15 +28351,6 @@ index cee70c0..2eb2e35 100644
 -            DispatchMessageA(&msg);
 -        }
 -        if (s_rgb && fb_copy_presented_frame(s_rgb)) {
--            /* A finished frame, published by the flip. Copied into s_rgb so
--             * the dump path and GDI see one consistent image even if the
--             * next flip lands mid-blit. */
--            if (!fb_pinned)
--                fb_overlay();
--            paced = fb_show(hwnd, hdc, &bi);
--        } else if (s_fb_va && s_fb_pitch && s_rgb) {
--            /* No flip yet, or pinned with RECOMP_FB_VA: read guest memory as
--             * before, which is also what a title that never flips needs. */
 +static void cfg_str(const char *env, const char *key, const char *def,
 +                    char *out, DWORD n)
 +{
@@ -31983,6 +31999,8 @@ index cee70c0..2eb2e35 100644
 +    }
 +    if (!d3d.g_mutex)
 +        return 0;
++    if (s_show_kept)
++        return d3d.g_have;           /* [fh1] a newer one waits its turn */
 +    /* Key 1: a frame the back end finished and nobody has taken. */
 +    if (IDXGIKeyedMutex_AcquireSync(d3d.g_mutex, 1, 0) == S_OK) {
 +        ID3D11DeviceContext_CopyResource(d3d.ctx, (ID3D11Resource *)d3d.g_tex,
@@ -33083,6 +33101,10 @@ index cee70c0..2eb2e35 100644
 +        uint32_t shown_vbl;        /* the vblank anything was last shown at */
 +    } grid = { -1, 0, 0, 0, 1, 0, 0 };
 +    int grid_repeat = 0;
++    struct { int on; LONG frame; LONG64 due; } held = { 0, 0, 0 };   /* [fh1] */
++    LONG64 held_wait = 0;                    /* 100 ns until it is due */
++    HANDLE held_timer = CreateWaitableTimerExW(NULL, NULL,
++        0x00000002 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */, TIMER_ALL_ACCESS);
 +    uint32_t last_pvideo = 0;
 +    DWORD last_draw = 0;
 +    int need_resize = 0;
@@ -33192,13 +33214,18 @@ index cee70c0..2eb2e35 100644
 +        }
 +
 +        if (s_rgb && fb_copy_presented_frame(s_rgb)) {
-+            /* A finished frame, published by the flip. Copied into s_rgb so
+             /* A finished frame, published by the flip. Copied into s_rgb so
+-             * the dump path and GDI see one consistent image even if the
+-             * next flip lands mid-blit. */
+-            if (!fb_pinned)
+-                fb_overlay();
+-            paced = fb_show(hwnd, hdc, &bi);
 +             * the dump path and the presenter see one consistent image even
 +             * if the next flip lands mid-upload. */
 +            have = 1;
-+        } else if (s_fb_va && s_fb_pitch && s_rgb) {
-+            /* No flip yet, or pinned with RECOMP_FB_VA: read guest memory as
-+             * before, which is also what a title that never flips needs. */
+         } else if (s_fb_va && s_fb_pitch && s_rgb) {
+             /* No flip yet, or pinned with RECOMP_FB_VA: read guest memory as
+              * before, which is also what a title that never flips needs. */
              const uint8_t *src =
                  (const uint8_t *)((uintptr_t)s_fb_va + xbox_GetMemoryOffset());
              fb_convert(src, s_fb_pitch / s_fb_width);
@@ -33254,6 +33281,7 @@ index cee70c0..2eb2e35 100644
 +            gpu_frames = game ? (LONG)game : gpu_live ? s_gpu_frames : s_flips;
 +            gpu_new = gpu_frames != last_gpu_frames;
 +        }
++        held_wait = 0;                                 /* [fh1] */
 +        grid_repeat = 0;
 +        /* Only on a variable-refresh display, which follows the grid. At
 +         * 155 Hz a 60 Hz grid beats against the refresh, and at a refresh
@@ -33307,6 +33335,32 @@ index cee70c0..2eb2e35 100644
 +                grid.shown_vbl = vb;
 +            }
 +        }
++        /* [fh1] A frame drawn ahead of its vblank: copied now, so the back
++         * end can publish the next one, and shown when it is due. The next
++         * frame may be published the moment this one is due; it is left
++         * alone until this one has been presented. */
++        if (use_d3d && !fg_on) {
++            LARGE_INTEGER now, f;
++            QueryPerformanceCounter(&now);
++            QueryPerformanceFrequency(&f);
++            if (!held.on && gpu_new && s_show_at > now.QuadPart
++                && s_show_at - now.QuadPart < f.QuadPart / 20) {
++                held.due = s_show_at;
++                held.frame = gpu_frames;
++                held.on = d3d_gpu_frame();
++            }
++            if (held.on) {
++                gpu_new = now.QuadPart >= held.due;
++                gpu_frames = held.frame;
++                s_show_kept = 1;
++                if (gpu_new)
++                    held.on = 0;
++                else
++                    held_wait = (held.due - now.QuadPart) * 10000000 / f.QuadPart;
++            }
++        } else {
++            held.on = 0;
++        }
 +        new_frame = gpu_new;
 +        fresh = fg_on || new_frame || grid_repeat || resized || s_ov.dirty
 +                || xbox_PvideoChangeCount() != last_pvideo  /* a movie frame */
@@ -33340,20 +33394,28 @@ index cee70c0..2eb2e35 100644
 +            if (!ov_visible())
 +                s_ov.dirty = 0;     /* the redraw that took it away is done */
 +        }
++        s_show_kept = 0;                               /* [fh1] */
 +        if (use_d3d)
 +            xbox_PacePoll(d3d.sc);
 +        if (!use_d3d || !(s_cfg.vsync || (fg_on && s_fg_shown)) || !(have && fresh)) {
 +            /* Until the next frame is ready or the next guest vblank (both
 +             * set the event), not a fixed sleep: presented as soon as it may
 +             * be, it makes the earliest refresh it can. */
-+            if (frame_event())
++            if (held_wait > 0 && held_timer) {
++                LARGE_INTEGER d;                       /* [fh1] */
++                d.QuadPart = -held_wait;
++                if (held_wait < 20000 && SetWaitableTimer(held_timer, &d, 0, NULL, NULL, FALSE))
++                    WaitForSingleObject(held_timer, 3);
++                else
++                    Sleep(1);
++            } else if (frame_event())
 +                WaitForSingleObject(s_frame_event, use_d3d ? 2 : 4);
 +            else
 +                Sleep(use_d3d ? 1 : 4);
          }
          {
              /* One dump a few seconds in, so the title has had time to render
-@@ -599,45 +5723,94 @@ static DWORD WINAPI fb_thread(LPVOID unused)
+@@ -599,45 +5777,94 @@ static DWORD WINAPI fb_thread(LPVOID unused)
               * pushbuffer executor's own dump follows its draw surface. With
               * double buffering those are different buffers, and measuring
               * progress from the executor's dump reports a blank screen while
@@ -33468,7 +33530,7 @@ index cee70c0..2eb2e35 100644
      return 0;
  }
  
-@@ -645,7 +5818,7 @@ void xbox_FramebufferWindowStart(void)
+@@ -645,7 +5872,7 @@ void xbox_FramebufferWindowStart(void)
  {
      HANDLE th;
  
@@ -33477,7 +33539,7 @@ index cee70c0..2eb2e35 100644
          return;
      if (InterlockedCompareExchange(&s_fb_running, 1, 0) != 0)
          return;
-@@ -656,4 +5829,70 @@ void xbox_FramebufferWindowStart(void)
+@@ -656,4 +5883,70 @@ void xbox_FramebufferWindowStart(void)
          InterlockedExchange(&s_fb_running, 0);
  }
  
