@@ -65,7 +65,7 @@ SETTINGS AND SAVES
     Renderer: GPU (Direct3D 11), or Software, on the Graphics tab.
   - Shader, on the Graphics tab: RetroArch presets over the finished picture
     (CRT looks, FSR, sharpening). Off by default; see shaders\README.txt.
-  - famousbiker2.ini, written next to the exe when you save settings, holds
+  - famousbiker2.ini, written next to the exe when you close the settings, holds
     them. Deleting it goes back to the defaults.
   - The game saves from Options > Save Game. Saves are kept in the "saves"
     folder here; copy it to keep them when you update.

@@ -94,7 +94,7 @@ program. You can check your copy before downloading:
    or drop either onto the exe. It checks that it's the right release first. A
    disc image is unpacked into a `game` folder next to the exe; a folder of
    game files is used where it is.
-3. You'll land on the title card: Play, Settings or Exit.
+3. You'll land on the title card: choose Play.
 
 To update, unzip the new version over the old one. Your saves and settings stay
 put.
