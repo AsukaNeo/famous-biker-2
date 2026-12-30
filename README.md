@@ -30,9 +30,8 @@
 </p>
 
 > [!NOTE]
-> Version 1.1. The menus, ProQuest, Session and Free Ride play at a steady 60
-> fps, and every level is unlocked from the start. Widescreen isn't there yet.
-> If you hit something, please
+> The optional extra levels are still in beta. They come from the other two games
+> and were never designed for this one, so expect rough spots. If you hit something, please
 > [open an issue](https://github.com/AsukaNeo/famous-biker-2/issues/new/choose).
 
 ## About
@@ -96,7 +95,8 @@ program. You can check your copy before downloading:
    game files is used where it is.
 3. You'll land on the title card: choose Play.
 
-To update, unzip the new version over the old one. Your saves and settings stay
+To update, use the Update button on the title card when a new release is out,
+or unzip the new version over the old one. Your saves and settings stay
 put.
 
 ## Extra levels and music
